@@ -3,785 +3,2116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Ultimate Party Tambola 5.1</title>
+    <title>Tambola Party - Host & Play</title>
+    
+    <!-- ==============================================
+         LIBRARIES (Merged from both files)
+         ============================================== -->
+    
+    <!-- File 1: Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0" />
+    
+    <!-- File 2: Google Fonts & Tailwind & React -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&family=VT323&family=Architects+Daughter&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@^19.2.4",
+        "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+        "react/": "https://esm.sh/react@^19.2.4/"
+      }
+    }
+    </script>
+
+    <!-- ==============================================
+         STYLES
+         ============================================== -->
     <style>
-        :root {
-            /* Default Theme (Glass) */
-            --primary-hue: 250;
-            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.15);
-            --glass-border: rgba(255, 255, 255, 0.2);
-            --text-color: #ffffff;
-            --text-muted: #e2e8f0;
-            --accent-color: #ffd700;
-            --highlight-color: #ff0055; 
-            --grid-called: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
-            --font-family: 'Segoe UI', system-ui, sans-serif;
-            
-            /* Modal & Inputs */
-            --modal-bg: rgba(15, 23, 42, 0.95);
-            --modal-border: 1px solid rgba(255, 255, 255, 0.1);
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --input-bg: rgba(0, 0, 0, 0.3);
-            --input-border: 1px solid rgba(255, 255, 255, 0.2);
-            --input-text: #fff;
-            
-            --item-hover: rgba(255,255,255,0.1);
-            --roll-opacity: 0.9;
-            --scrollbar-track: rgba(0,0,0,0.2);
-            --scrollbar-thumb: var(--accent-color);
+        /* --- LANDING PAGE STYLES --- */
+        #landing-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 10000;
+            background: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: opacity 0.3s ease;
         }
+        .landing-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 32px; padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            width: 100%; max-width: 480px; text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+        .landing-title {
+            font-size: 2.5rem; font-weight: 900; margin: 0 0 10px 0;
+            background: linear-gradient(90deg, #007AFF, #FF2D55); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .landing-subtitle { margin-bottom: 40px; font-size: 1.1rem; opacity: 0.7; font-weight: 500; color: #1d1d1f; }
+        .mode-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 20px 25px; margin-bottom: 15px;
+            background: rgba(255,255,255,0.6);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px; cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-size: 1.2rem; font-weight: 700; color: #1d1d1f;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .mode-btn:hover { transform: scale(1.02) translateY(-2px); background: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .mode-btn:active { transform: scale(0.98); }
+        .mode-icon {
+            font-family: 'Material Symbols Rounded'; font-size: 32px;
+            background: #007AFF; color: white; padding: 10px; border-radius: 12px;
+        }
+        .mode-btn.player .mode-icon { background: #FF2D55; }
+        .landing-footer { margin-top: 30px; opacity: 0.5; font-size: 0.9rem; color: #1d1d1f; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Themes */
-        body.theme-night {
-            --bg-gradient: linear-gradient(to bottom, #0f2027, #203a43, #2c5364);
-            --glass-bg: rgba(0, 0, 0, 0.4);
-            --text-color: #f0f0f0;
-            --scrollbar-track: rgba(0,0,0,0.3);
-        }
-        body.theme-royal {
-            --bg-gradient: radial-gradient(circle at center, #5b1e6e, #290833);
-            --glass-bg: rgba(255, 215, 0, 0.1);
-            --accent-color: #e5c100;
-        }
-        body.theme-classic {
-            --bg-gradient: #f3f4f6;
-            --glass-bg: #ffffff;
-            --glass-border: #d1d5db;
-            --text-color: #1f2937;
-            --text-muted: #4b5563;
-            --grid-called: #ef4444;
-            --modal-bg: rgba(255, 255, 255, 0.98);
-            --modal-border: 1px solid #ccc;
-            --card-bg: #f8f9fa;
-            --input-bg: #ffffff;
-            --input-border: 1px solid #ccc;
-            --input-text: #333333;
-            --item-hover: #e5e7eb;
-            --scrollbar-track: rgba(0,0,0,0.05);
-            --scrollbar-thumb: #333;
-        }
-
-        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        /* --- FILE 1 (HOST) STYLES --- */
+        /* Note: We scope 'body' styles to 'body.host-mode' to prevent conflict with Player scroll needs */
         
-        body {
+        :root {
+            /* Variables from File 1 */
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --accent-blue: #007AFF;
+            --accent-purple: #5856D6;
+            --accent-pink: #FF2D55;
+            --accent-gold: #FFD60A;
+            --accent-green: #34C759;
+            --bg-gradient: linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%);
+            --text-primary: #1d1d1f;
+            --text-secondary: #424245;
+            --grid-called-bg: var(--accent-blue);
+            --grid-called-text: #fff;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --roll-opacity: 0.3;
+        }
+
+        /* Scoped Body Styles for Host */
+        body.host-mode {
             margin: 0; padding: 0;
             font-family: var(--font-family);
             background: var(--bg-gradient);
             background-attachment: fixed;
-            color: var(--text-color);
+            color: var(--text-primary);
             height: 100vh;
             overflow: hidden;
             display: flex; flex-direction: column;
         }
 
-        /* --- SCROLLBAR STYLING --- */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: var(--scrollbar-track); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--text-color); }
+        body.host-mode .material-symbols-rounded { font-size: 24px; font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24; }
 
-        /* --- UI UTILITIES --- */
-        .glass-panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        /* Themes from File 1 - Scoped to body.host-mode */
+        body.host-mode.theme-dark {
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --text-primary: #f5f5f7;
+            --text-secondary: #a1a1a6;
+            --grid-called-bg: var(--accent-purple);
+            --panel-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        body.host-mode.theme-royal {
+            --glass-bg: rgba(60, 10, 80, 0.7);
+            --glass-border: rgba(255, 215, 0, 0.3);
+            --bg-gradient: radial-gradient(circle at center, #2E0249 0%, #570A57 100%);
+            --text-primary: #fff;
+            --text-secondary: #e0e0e0;
+            --grid-called-bg: var(--accent-gold);
+            --grid-called-text: #2E0249;
+        }
+        body.host-mode.theme-nature {
+            --bg-gradient: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --text-primary: #1a472a;
+            --grid-called-bg: var(--accent-green);
+        }
+        body.host-mode.theme-sunset {
+            --bg-gradient: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);
+            --glass-bg: rgba(255, 230, 230, 0.9);
+            --text-primary: #5d1a1a;
+            --grid-called-bg: var(--accent-pink);
+        }
+        body.host-mode.theme-ocean {
+            --bg-gradient: linear-gradient(135deg, #2193b0 0%, #6dd5ed 100%);
+            --glass-bg: rgba(240, 255, 255, 0.9);
+            --text-primary: #0f3460;
+            --grid-called-bg: #007AFF;
         }
 
-        .btn {
+        /* Host Components */
+        #host-view { width: 100%; height: 100%; display: flex; flex-direction: column; }
+        
+        /* Reset Tailwind styles for Host buttons explicitly */
+        #host-view .btn {
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
-            color: var(--text-color);
+            border-bottom-width: 4px;
+            color: var(--text-primary);
             padding: 8px 16px;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
             font-weight: 700;
-            transition: all 0.2s;
+            transition: all 0.1s;
             display: inline-flex; align-items: center; justify-content: center;
-            gap: 5px; white-space: nowrap; font-size: 0.9rem; text-transform: uppercase;
+            gap: 6px; font-size: 0.95rem;
+            margin-bottom: 4px;
+            line-height: normal; /* Fix for Tailwind reset */
         }
-        .btn:hover { background: var(--item-hover); transform: translateY(-1px); }
-        .btn:active { transform: translateY(0); }
-        .btn-primary { background: var(--accent-color); color: #1a1a1a; border: none; box-shadow: 0 0 15px rgba(255, 215, 0, 0.3); }
-        .btn-danger { background: #ff4b2b; color: white; border: none; }
-        .btn-sm { padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; }
-
-        /* --- HEADER --- */
-        header { height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; z-index: 10; }
+        #host-view .btn:active { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 6px; }
+        #host-view .btn:hover { filter: brightness(1.1); }
         
-        #gameTitle { 
-            font-size: 1.1rem; font-weight: 800; cursor: pointer; 
-            padding: 6px 20px; background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2); border-radius: 50px;
-            text-transform: uppercase; letter-spacing: 1px;
-            transition: all 0.3s ease; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis; max-width: 50vw;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        #host-view .btn-primary { background: var(--accent-blue); color: #fff; border-color: rgba(0,0,0,0.1); border-bottom-color: rgba(0,0,0,0.3); }
+        body.host-mode.theme-dark .btn-primary { background: #0A84FF; }
+        body.host-mode.theme-royal .btn-primary { background: #FFD700; color: #2E0249; border-bottom-color: rgba(46, 2, 73, 0.4); }
+        #host-view .btn-danger { background: #FF3B30; color: white; border-bottom-color: #c02a21; }
+        #host-view .btn-secondary { background: rgba(120,120,120,0.15); border-color: rgba(120,120,120,0.2); border-bottom-color: rgba(120,120,120,0.4); }
+        #host-view .btn-icon { padding: 8px; border-radius: 50%; aspect-ratio: 1; }
+        #host-view .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; border-bottom-width: 3px; }
+
+        #host-view .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--panel-shadow);
         }
-        #gameTitle:hover { 
-            background: rgba(255,255,255,0.2); border-color: var(--accent-color);
-            box-shadow: 0 0 15px var(--accent-color); transform: scale(1.05);
+
+        #host-view header { 
+            height: 60px; display: flex; justify-content: space-between; align-items: center; 
+            padding: 0 20px; z-index: 20; 
+            background: var(--glass-bg); backdrop-filter: blur(20px); 
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
         
-        .action-bar { display: flex; justify-content: space-between; align-items: center; padding: 5px 15px; z-index: 9; height: 60px; }
+        #host-view #gameTitle { 
+            font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; opacity: 0.9;
+            cursor: pointer; padding: 5px 10px; border-radius: 8px;
+            border: 1px solid transparent; transition: all 0.2s;
+        }
+        #host-view #gameTitle:hover { background: rgba(0,0,0,0.05); border-color: var(--glass-border); }
+        #host-view #gameTitle:after {
+            content: 'edit'; font-family: 'Material Symbols Rounded'; 
+            font-size: 18px; margin-left: 8px; opacity: 0; transition: opacity 0.2s; vertical-align: middle;
+        }
+        #host-view #gameTitle:hover:after { opacity: 0.5; }
+
+        #host-view .action-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; z-index: 10; height: 80px; gap: 20px; }
+        #host-view .history-wrapper { flex: 1; display: flex; align-items: center; gap: 12px; background: var(--glass-bg); padding: 8px 16px; border-radius: 50px; border: 1px solid var(--glass-border); overflow: hidden; box-shadow: var(--panel-shadow); }
+        #host-view .history-container { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, black 85%, transparent 100%); width: 100%; }
+        #host-view .history-ball { width: 38px; height: 38px; border-radius: 50%; background: rgba(120, 120, 120, 0.15); color: var(--text-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+        #host-view .history-ball.latest { width: 44px; height: 44px; background: var(--accent-pink); color: white; font-size: 1.3rem; }
+
+        #host-view .main-container { flex: 1; display: flex; padding: 0 20px 20px 20px; gap: 20px; overflow: hidden; position: relative; }
+        #host-view .board-wrapper { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 20px; overflow: visible; }
+        #host-view .number-grid { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(9, 1fr); gap: 6px; width: 100%; height: 100%; aspect-ratio: 10/9; max-height: 100%; max-width: 100%; margin: auto; }
         
-        /* --- FIXED HISTORY PANEL OVERFLOW --- */
-        .action-left { 
-            display: flex; align-items: center; gap: 8px; flex: 1; 
-            overflow-x: auto; padding-bottom: 0; 
-            white-space: nowrap; /* Prevents wrapping */
-            scrollbar-width: none; 
-            mask-image: linear-gradient(to right, black 90%, transparent 100%);
-            -webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
-            padding-right: 15px;
+        #host-view .cell {
+            display: flex; align-items: center; justify-content: center; 
+            background: rgba(120, 120, 120, 0.1);
+            border-radius: 8px; font-weight: 700; 
+            font-size: clamp(0.8rem, 2vw, 2rem); 
+            color: var(--text-primary); opacity: 0.7;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: default; position: relative;
         }
-        .action-left::-webkit-scrollbar { display: none; } 
+        #host-view .cell.called { 
+            background: var(--grid-called-bg); color: var(--grid-called-text, #fff); 
+            opacity: 1; transform: scale(1.15) translateY(-2px); 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            font-weight: 800; border: 2px solid rgba(255,255,255,0.4); z-index: 10;
+        }
+        #host-view .cell.last-called { 
+            animation: pulse 1.5s infinite; border: 3px solid #fff; 
+            z-index: 15; box-shadow: 0 0 30px var(--accent-pink);
+        }
+
+        #host-view .prize-panel { width: 350px; display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0; background: var(--glass-bg); }
+        #host-view .prize-header { padding: 15px 20px; font-weight: 800; font-size: 1.2rem; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.02); }
+        #host-view .prize-list { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
         
-        .action-right { display: flex; gap: 8px; margin-left: 15px; }
+        #host-view .prize-item { 
+            background: rgba(255,255,255,0.4); border-radius: 12px; padding: 12px; 
+            display: flex; flex-direction: column; gap: 6px; 
+            border: 1px solid var(--glass-border); transition: transform 0.2s; position: relative;
+        }
+        body.host-mode.theme-dark .prize-item { background: rgba(255,255,255,0.05); }
+        #host-view .prize-item:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        #host-view .prize-item.claimed { opacity: 0.6; background: rgba(0,0,0,0.05); }
+        #host-view .prize-item.claimed .prize-name { text-decoration: line-through; }
+        
+        #host-view .prize-row { display: flex; justify-content: space-between; align-items: center; }
+        #host-view .prize-name { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
+        #host-view .prize-amt { background: var(--grid-called-bg); color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 0.9rem; font-weight: 800; }
+        #host-view .prize-winner { font-size: 0.9rem; color: var(--accent-gold); font-weight: 700; background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 4px; }
 
-        .history-label { font-size: 0.75rem; margin-right: 2px; opacity: 0.8; font-weight: bold; text-transform: uppercase; white-space: nowrap; }
-        .history-ball {
-            min-width: 34px; height: 34px; border-radius: 8px; background: rgba(255, 255, 255, 0.9);
-            color: #333; display: flex; align-items: center; justify-content: center; font-weight: 800;
-            font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.15); opacity: 0.9;
-            transition: all 0.3s; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.6);
+        /* Host Modals & Overlays */
+        #host-view .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); 
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 2000; display: none; opacity: 0; transition: opacity 0.3s;
         }
-        .history-ball.latest {
-            min-width: 40px; height: 40px; background: var(--highlight-color); color: white; opacity: 1;
-            font-size: 1.2rem; border: 2px solid white; transform: scale(1.05); margin-right: 4px;
-            box-shadow: 0 0 10px var(--highlight-color); z-index: 2;
+        #host-view .modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95);
+            width: 90%; max-width: 450px; background: var(--glass-bg); 
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary); padding: 0; border-radius: 24px; z-index: 2100; 
+            display: none; flex-direction: column;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.3); max-height: 85vh; 
+            opacity: 0; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #host-view .modal.open { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        #host-view .modal-header { padding: 16px 24px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.03); }
+        #host-view .modal-title { font-size: 1.3rem; font-weight: 800; margin: 0; }
+        #host-view .modal-body { padding: 24px; overflow-y: auto; }
+
+        #host-view .settings-section { margin-bottom: 25px; }
+        #host-view .settings-section-title { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--accent-blue); letter-spacing: 1px; margin-bottom: 12px; opacity: 0.9; }
+        #host-view .form-group { margin-bottom: 15px; }
+        #host-view .form-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; opacity: 0.8; }
+        #host-view select, #host-view input {
+            width: 100%; height: 48px; padding: 0 16px; 
+            background: rgba(120, 120, 120, 0.1); border: 1px solid transparent;
+            color: var(--text-primary); border-radius: 12px; font-size: 1rem;
+            transition: 0.2s; font-family: inherit;
+        }
+        #host-view select:focus, #host-view input:focus { background: rgba(120, 120, 120, 0.05); border-color: var(--accent-blue); box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1); }
+
+        /* Host Guide / Dummy Ticket */
+        #host-view .guide-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; height: 500px; }
+        #host-view .guide-list { overflow-y: auto; height: 100%; padding-right: 10px; border-right: 1px solid var(--glass-border); }
+        #host-view .guide-item { padding: 12px; margin-bottom: 5px; border-radius: 10px; cursor: pointer; transition: 0.2s; font-weight: 600; font-size: 0.95rem; }
+        #host-view .guide-item:hover { background: rgba(120,120,120,0.1); }
+        #host-view .guide-item.active { background: var(--accent-blue); color: white; }
+        #host-view .guide-right-col { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+        
+        #host-view .dummy-ticket { 
+            display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; 
+            background: #FFD700; padding: 6px; border-radius: 8px; width: 100%; align-self: center;
+            border: 2px solid #e6c200; transition: all 0.3s;
+        }
+        #host-view .dt-cell { 
+            aspect-ratio: 1; background: #fff; color: #333; 
+            display: flex; align-items: center; justify-content: center; 
+            font-weight: 800; font-size: 0.8rem; border-radius: 4px; 
+            transition: all 0.3s;
+        }
+        #host-view .dt-cell.empty { background: rgba(255,255,255,0.4); }
+        #host-view .dt-cell.pulsing { 
+            background: #FF2D55; color: white; 
+            animation: pulse 1s infinite; 
+            box-shadow: 0 0 10px #FF2D55; z-index: 2; 
+        }
+        #host-view .guide-desc-box {
+            background: rgba(120,120,120,0.05); border-radius: 12px; padding: 15px; margin-top: 15px;
+            font-size: 0.9rem; line-height: 1.5; border: 1px solid var(--glass-border);
         }
 
-        /* --- MAIN LAYOUT --- */
-        .main-container { flex: 1; display: flex; padding: 10px; gap: 15px; overflow: hidden; position: relative; }
-        .board-wrapper { flex: 1; display: flex; flex-direction: column; justify-content: center; height: 100%; }
-        .number-grid {
-            display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(9, 1fr);
-            gap: 5px; width: 100%; height: 100%; max-height: 85vh; aspect-ratio: 10/9; margin: 0 auto;
-        }
-        .cell {
-            display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.1);
-            border-radius: 6px; font-weight: 700; font-size: clamp(0.9rem, 2.2vw, 2.2rem);
-            transition: transform 0.2s, background 0.3s; user-select: none;
-        }
-        .cell.called { background: var(--grid-called); color: white; box-shadow: 0 0 15px var(--accent-color); z-index: 2; }
-        .cell.last-called {
-            animation: pulse-cell 2s infinite ease-in-out; z-index: 5; border: 2px solid white;
-            transform: scale(1.05); box-shadow: 0 0 25px var(--highlight-color);
-        }
-        .cell.animate-pop { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        /* Host Stats */
+        #host-view .stat-card { background: rgba(120,120,120,0.1); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 15px; border: 1px solid var(--glass-border); }
+        #host-view .stat-value { font-size: 2.5rem; font-weight: 900; color: var(--accent-blue); line-height: 1; margin-bottom: 5px; }
+        #host-view .stat-label { font-size: 0.9rem; font-weight: 600; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+        #host-view .progress-container { height: 12px; background: rgba(120,120,120,0.1); border-radius: 10px; overflow: hidden; margin-top: 20px; }
+        #host-view .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-pink)); width: 0%; transition: width 1s cubic-bezier(0.22, 1, 0.36, 1); }
+        #host-view .stat-list { margin-top: 20px; max-height: 150px; overflow-y: auto; border-top: 1px solid var(--glass-border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+        #host-view .stat-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(120,120,120,0.05); border-radius: 8px; font-size: 0.9rem; font-weight: 600; }
+        #host-view .stat-item-amt { background: var(--grid-called-bg); color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }
 
-        /* --- PRIZES --- */
-        .prize-panel { width: 320px; display: flex; flex-direction: column; overflow: hidden; transition: width 0.3s; }
-        .prize-header { padding: 10px; font-weight: bold; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; }
-        .prize-list { 
-            flex: 1; overflow-y: auto; padding: 10px; padding-bottom: 20px;
-            /* Improved scrolling for list */
-            display: flex; flex-direction: column;
-        }
-        .prize-item { background: rgba(255,255,255,0.05); margin-bottom: 8px; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 5px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; }
-        body.theme-classic .prize-item { background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); }
-        .prize-item.claimed { opacity: 0.6; }
-        .prize-row-top { display: flex; justify-content: space-between; align-items: center; }
-        .prize-name { font-weight: 600; font-size: 1rem; }
-        .prize-amt { color: var(--accent-color); font-weight: bold; }
-        body.theme-classic .prize-amt { color: #d32f2f; }
-        .prize-winner { font-size: 0.9rem; color: #4ade80; font-weight: bold; display: block; }
-        .strikethrough { text-decoration: line-through; opacity: 0.7; }
-
-        /* --- ROLL OVERLAY --- */
+        /* Host Roll Overlay */
         #rollOverlay {
             position: fixed; inset: 0; background: rgba(0, 0, 0, var(--roll-opacity));
-            backdrop-filter: blur(20px); z-index: 1000; display: none;
-            flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            z-index: 1800; display: none;
+            flex-direction: column; align-items: center; justify-content: center; 
+            opacity: 0; transition: opacity 0.3s;
         }
-        .roll-circle-outer {
-            width: 300px; height: 300px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0) 70%);
-            border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center;
-            justify-content: center; position: relative; box-shadow: 0 0 50px rgba(118, 75, 162, 0.3);
+        .roll-circle {
+            width: 280px; height: 280px; border-radius: 50%;
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: center; 
+            box-shadow: 0 0 50px rgba(0, 122, 255, 0.4); position: relative;
         }
-        .roll-spinner {
-            position: absolute; inset: -10px; border-radius: 50%; border: 4px solid transparent;
-            border-top-color: var(--accent-color); border-right-color: #ff416c; animation: spin 1s linear infinite;
+        .roll-circle::after {
+            content: ''; position: absolute; inset: -10px; border-radius: 50%;
+            border: 6px solid transparent; border-top-color: var(--accent-pink); border-right-color: var(--accent-blue);
+            animation: spin 1s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
         }
-        #bigNumber {
-            font-size: 22rem; line-height: 0.8; font-weight: 800; color: #fff;
-            text-shadow: 0 0 30px var(--accent-color); font-family: 'Segoe UI', sans-serif;
-            transform: scale(0.5); transition: transform 0.1s;
+        .roll-circle::before {
+            content: ''; position: absolute; inset: -25px; border-radius: 50%;
+            border: 4px solid transparent; border-left-color: var(--accent-gold); border-bottom-color: var(--accent-green);
+            opacity: 0.6; animation: spin 1.5s linear infinite reverse;
         }
-        .rolling-text { margin-top: 20px; color: var(--accent-color); letter-spacing: 5px; font-weight: bold; animation: blink 0.5s infinite alternate; }
-        .number-pop { animation: popReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        #bigNumber { font-size: 11rem; font-weight: 900; color: var(--text-primary); letter-spacing: -8px; text-shadow: 0 4px 30px rgba(0,0,0,0.2); z-index: 2; }
+        #rollStatus { margin-top: 50px; font-size: 2rem; font-weight: 900; letter-spacing: 6px; color: #fff; text-transform: uppercase; text-shadow: 0 4px 20px rgba(0,0,0,0.5); }
 
-        /* --- SETTINGS & MODALS --- */
-        .modal {
-            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 90%; max-width: 500px; background: var(--modal-bg); border: var(--modal-border);
-            color: var(--text-color); padding: 0; border-radius: 20px; z-index: 2000; display: none;
-            box-shadow: 0 25px 80px rgba(0,0,0,0.6); max-height: 90vh; overflow-y: auto; backdrop-filter: blur(25px);
+        .banner { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); 
+            width: 90%; max-width: 500px; text-align: center; z-index: 2500; 
+            opacity: 0; pointer-events: none; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-radius: 32px; padding: 40px; background: var(--glass-bg);
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 30px 90px rgba(0,0,0,0.5);
         }
-        .modal-header {
-            padding: 20px 25px; border-bottom: 1px solid rgba(255,255,255,0.1);
-            display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.1);
+        .banner.active { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 900px) {
+            #host-view .main-container { flex-direction: column; padding: 15px; gap: 15px; overflow: hidden; }
+            #host-view .action-bar { height: auto; flex-wrap: wrap; padding: 10px 15px; }
+            #host-view .history-wrapper { order: 2; width: 100%; margin-top: 5px; }
+            #host-view .board-wrapper { padding: 25px; overflow: visible; }
+            #host-view .prize-panel { width: 100%; height: 40vh; flex: none; order: 3; }
+            #host-view .number-grid { aspect-ratio: unset; height: auto; width: 100%; }
+            #host-view #rollBtn { width: 100%; padding: 14px; }
+            #host-view .guide-grid { grid-template-columns: 1fr; height: auto; }
+            #host-view .guide-list { height: 150px; border-right: none; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; margin-bottom: 10px; }
+            #host-view .guide-right-col { height: auto; overflow: visible; }
         }
-        .modal-header h2 { margin: 0; font-size: 1.5rem; color: var(--accent-color); letter-spacing: 1px; }
 
-        .modal-body { padding: 25px; }
+        /* --- FILE 2 (PLAYER) STYLES --- */
+        [data-theme="light"] { --bg-app: #F5F5F7; --bg-card: #FFFFFF; --text-primary: #1D1D1F; --text-secondary: #86868B; --accent: #007AFF; --accent-rgb: 0, 122, 255; --border-color: #E5E5EA; --cell-bg: #FFFFFF; --cell-hover: #F2F2F7; --ticket-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        [data-theme="dark"] { --bg-app: #000000; --bg-card: #1C1C1E; --text-primary: #FFFFFF; --text-secondary: #98989D; --accent: #0A84FF; --accent-rgb: 10, 132, 255; --border-color: #38383A; --cell-bg: #2C2C2E; --cell-hover: #3A3A3C; --ticket-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+        [data-theme="cream"] { --bg-app: #F0EAD6; --bg-card: #FFFDF5; --text-primary: #4A3B2A; --text-secondary: #8C7B66; --accent: #B06938; --accent-rgb: 176, 105, 56; --border-color: #D4C5B0; --cell-bg: #FFFEFA; --cell-hover: #EBE5D5; --ticket-shadow: 0 4px 15px rgba(74, 59, 42, 0.1); }
+        [data-theme="neon"] { --bg-app: #050505; --bg-card: #111111; --text-primary: #00FF9C; --text-secondary: #008F58; --accent: #D900FF; --accent-rgb: 217, 0, 255; --border-color: #00331F; --cell-bg: #000000; --cell-hover: #0A0A0A; --ticket-shadow: 0 0 15px rgba(0, 255, 156, 0.15); }
+        [data-theme="midnight"] { --bg-app: #0f172a; --bg-card: #1e293b; --text-primary: #f8fafc; --text-secondary: #94a3b8; --accent: #fbbf24; --accent-rgb: 251, 191, 36; --border-color: #334155; --cell-bg: #0f172a; --cell-hover: #334155; --ticket-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        [data-theme="forest"] { --bg-app: #1a2f23; --bg-card: #243c2f; --text-primary: #e2e8f0; --text-secondary: #94a3b8; --accent: #4ade80; --accent-rgb: 74, 222, 128; --border-color: #2f4f3e; --cell-bg: #14231b; --cell-hover: #2f4f3e; --ticket-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        [data-theme="sunset"] { --bg-app: #4a1d24; --bg-card: #7f2e38; --text-primary: #ffd1d6; --text-secondary: #eebec3; --accent: #fcd34d; --accent-rgb: 252, 211, 77; --border-color: #9f3e4b; --cell-bg: #4a1d24; --cell-hover: #9f3e4b; --ticket-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        [data-theme="ocean"] { --bg-app: #ecfeff; --bg-card: #ffffff; --text-primary: #164e63; --text-secondary: #67e8f9; --accent: #0891b2; --accent-rgb: 8, 145, 178; --border-color: #cffafe; --cell-bg: #f0f9ff; --cell-hover: #e0f2fe; --ticket-shadow: 0 4px 20px rgba(8, 145, 178, 0.15); }
+        [data-theme="candy"] { --bg-app: #fff1f2; --bg-card: #fff; --text-primary: #be185d; --text-secondary: #f472b6; --accent: #db2777; --accent-rgb: 219, 39, 119; --border-color: #fbcfe8; --cell-bg: #fff; --cell-hover: #fce7f3; --ticket-shadow: 0 4px 20px rgba(219, 39, 119, 0.15); }
+        [data-theme="retro"] { --bg-app: #eaddcf; --bg-card: #f3e9dc; --text-primary: #5e503f; --text-secondary: #8d7e6e; --accent: #c8553d; --accent-rgb: 200, 85, 61; --border-color: #c2b2a0; --cell-bg: #e6dec9; --cell-hover: #dcd3b8; --ticket-shadow: 2px 2px 0px rgba(94, 80, 63, 0.2); }
 
-        .modal-close-btn {
-            width: 36px; height: 36px; border-radius: 50%;
-            background: rgba(255,255,255,0.1); border: none; color: var(--text-color);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.2rem; cursor: pointer; transition: all 0.3s;
-        }
-        .modal-close-btn:hover { background: #ff4b2b; color: white; transform: rotate(90deg); }
-        body.theme-classic .modal-close-btn:hover { color: white; }
-
-        .setting-card {
-            background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1);
-            padding: 15px; border-radius: 12px; margin-bottom: 15px;
-            transition: border-color 0.3s;
-        }
-        .setting-card:hover { border-color: var(--accent-color); }
-        body.theme-classic .setting-card { border-color: rgba(0,0,0,0.1); }
-
-        .setting-card label {
-            display: block; margin-bottom: 10px; font-weight: 700;
-            font-size: 0.9rem; color: var(--accent-color); letter-spacing: 0.5px; text-transform: uppercase;
-        }
-        body.theme-classic .setting-card label { color: #333; }
-
-        select, input[type="text"], input[type="number"] {
-            width: 100%; height: 45px; padding: 0 15px; background: var(--input-bg);
-            border: var(--input-border); color: var(--input-text); border-radius: 10px; font-size: 1rem;
-            outline: none; transition: all 0.3s;
-        }
-        select:focus, input:focus { border-color: var(--accent-color); box-shadow: 0 0 15px rgba(255, 215, 0, 0.2); }
-        select option { background-color: #1a1a1a; color: #fff; padding: 10px; }
-        body.theme-classic select option { background-color: #fff; color: #333; }
-
-        .range-wrap { position: relative; margin-top: 25px; margin-bottom: 10px; }
-        .range { width: 100%; cursor: pointer; height: 6px; background: rgba(128,128,128,0.3); border-radius: 3px; -webkit-appearance: none; margin: 0; }
-        .range::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: var(--accent-color); cursor: pointer; box-shadow: 0 0 10px rgba(0,0,0,0.5); margin-top: -7px; transition: transform 0.2s; }
-        .range::-webkit-slider-thumb:hover { transform: scale(1.2); }
-        body.theme-classic .range::-webkit-slider-thumb { background: #333; }
-
-        .bubble { background: var(--accent-color); color: #000; padding: 4px 10px; position: absolute; border-radius: 6px; left: 50%; transform: translateX(-50%); top: -40px; font-weight: 800; font-size: 0.85rem; pointer-events: none; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
-        body.theme-classic .bubble { background: #333; color: #fff; }
-        .bubble::after { content: ""; position: absolute; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 6px solid var(--accent-color); bottom: -5px; left: 50%; transform: translateX(-50%); }
-        body.theme-classic .bubble::after { border-top-color: #333; }
-
-        .phrase-edit-list { max-height: 400px; overflow-y: auto; padding-right: 5px; margin-bottom: 15px; }
-        .phrase-edit-item { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
-        .phrase-num { width: 35px; font-weight: 800; color: var(--accent-color); text-align: center; }
-        body.theme-classic .phrase-num { color: #333; }
-
-        /* --- GUIDE --- */
-        .guide-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
-        .guide-list-container { max-height: 350px; overflow-y: auto; border-right: 1px solid rgba(128,128,128,0.2); padding-right: 15px; }
-        .guide-item { padding: 10px 12px; margin-bottom: 5px; background: var(--item-hover); border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; color: var(--text-color); border: 1px solid transparent; }
-        .guide-item:hover, .guide-item.active { background: var(--accent-color); color: #000; font-weight: 800; transform: translateX(5px); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        /* Animation utilities for Player */
+        @keyframes slideUpFade { from { transform: translate(-50%, 100%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         
-        .dummy-ticket-container { position: relative; transition: all 0.5s ease; width: 100%; display: flex; flex-direction: column; align-items: center; }
-        .dummy-ticket-container.pop-out { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 3000; width: 90%; max-width: 500px; background: var(--modal-bg); padding: 30px; border-radius: 20px; box-shadow: 0 0 100px rgba(0,0,0,0.8); border: 2px solid var(--accent-color); }
-        .dummy-ticket { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; background: #ffd700; padding: 4px; border-radius: 6px; width: 100%; max-width: 320px; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .pop-out .dummy-ticket { transform: scale(1.4); margin: 30px 0; }
-
-        .dt-cell { aspect-ratio: 1; background: #fff; color: #333; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; border-radius: 3px; }
-        .dt-cell.empty { background: #eee; color: transparent; }
-        .dt-cell.pulsing { background: #ff0055; color: white; animation: pop-guide 0.6s ease-out forwards, pulse-guide 1s infinite alternate 0.6s; box-shadow: 0 0 10px #ff0055; z-index: 2; }
-        
-        #prizeDesc { margin-top: 30px; font-size: 1.1rem; font-weight: bold; color: var(--text-color); text-align: center; padding: 10px; width: 100%; transition: all 0.3s; }
-        #popOutClose { display: none; margin-top: 20px; width: 100%; }
-        .pop-out #popOutClose { display: block; }
-
-        /* --- INPUT MODAL --- */
-        #inputModalContainer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 2100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px); }
-        .input-box { background: var(--modal-bg); border: var(--modal-border); padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 25px 80px rgba(0,0,0,0.6); }
-        .input-title { font-size: 1.5rem; margin-bottom: 20px; font-weight: 800; color: var(--accent-color); }
-        .input-field { margin-bottom: 25px; text-align: center; font-size: 1.2rem; }
-        .input-actions { display: flex; gap: 10px; justify-content: center; }
-
-        /* --- BANNERS --- */
-        .winner-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(15px); z-index: 1950; display: none; opacity: 0; transition: opacity 0.5s; }
-        .popup-banner { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); width: 90%; max-width: 600px; text-align: center; z-index: 2000; opacity: 0; pointer-events: none; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); border-radius: 30px; padding: 40px 30px; background: var(--modal-bg); border: 2px solid var(--accent-color); box-shadow: 0 0 100px rgba(0,0,0,0.8); }
-        .popup-banner.active { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
-        
-        .winner-style { background: radial-gradient(circle at center, #4b1263 0%, #1a0526 100%); border: 3px solid #ffd700; box-shadow: 0 0 60px rgba(255, 215, 0, 0.4); }
-        .winner-title { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; margin: 0; background: linear-gradient(to bottom, #cfc7f8 0%, #ffffff 50%, #ffd700 51%, #ffb900 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 5px 15px rgba(0,0,0,0.5); letter-spacing: 2px; text-transform: uppercase; }
-        .winner-name { display: block; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 800; color: #fff; text-shadow: 0 0 30px var(--accent-color); margin: 10px 0 20px 0; animation: pulseGlow 2s infinite; }
-
-        .basket-style { background: radial-gradient(circle at center, #1a2980 0%, #26d0ce 100%); border: 3px solid #00fff0; box-shadow: 0 0 60px rgba(38, 208, 206, 0.4); }
-        .basket-count { font-size: 6rem; line-height: 1; font-weight: 900; color: #fff; text-shadow: 0 0 30px #00fff0; animation: neonThrob 1s infinite alternate; margin-bottom: 20px; }
-        .basket-list { max-height: 250px; overflow-y: auto; text-align: left; padding: 0 10px; width: 100%; }
-        .basket-list-item { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; color: var(--text-color); font-size: 1rem; transition: transform 0.2s; }
-        .basket-list-item:hover { transform: translateX(5px); border-color: var(--accent-color); }
-        body.theme-classic .basket-list-item { border-color: #ccc; }
-
-        .credits-style { background: radial-gradient(circle at center, #4b6cb7 0%, #182848 100%); border: 3px solid #7F00FF; box-shadow: 0 0 60px rgba(127, 0, 255, 0.4); }
-        .credits-title { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; background: linear-gradient(to right, #00c6ff, #0072ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; letter-spacing: 2px; }
-        .version-badge { background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; margin-bottom: 20px; display: inline-block; color: white; }
-        .dev-wrapper { margin: 15px 0; padding: 20px; background: rgba(0,0,0,0.2); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); }
-        .dev-name { font-size: 3rem; font-weight: 900; background: linear-gradient(90deg, #FFD700, #FFF, #FFD700); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shineName 3s infinite linear; }
-        .love-note { opacity: 0.7; font-size: 0.9rem; margin-top: 20px; color: white; }
-
-        @keyframes pulse-cell { 0% { transform: scale(1.05); box-shadow: 0 0 10px var(--highlight-color); } 50% { transform: scale(1.15); box-shadow: 0 0 30px var(--highlight-color); } 100% { transform: scale(1.05); box-shadow: 0 0 10px var(--highlight-color); } }
-        @keyframes pop-guide { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
-        @keyframes pulse-guide { from { opacity: 0.8; } to { opacity: 1; box-shadow: 0 0 15px #ff0055; } }
-        @keyframes neonThrob { from { text-shadow: 0 0 10px var(--accent-color); transform: scale(1); } to { text-shadow: 0 0 30px var(--accent-color); transform: scale(1.1); } }
-        @keyframes pop { 50% { transform: scale(1.4); } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes blink { from { opacity: 0.5; } to { opacity: 1; } }
-        @keyframes shineName { to { background-position: 200% center; } }
-        @keyframes bounceIcon { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-        @keyframes pulseGlow { 0%, 100% { text-shadow: 0 0 20px rgba(255,255,255,0.6), 0 0 40px var(--accent-color); transform: scale(1); } 50% { text-shadow: 0 0 40px rgba(255,255,255,0.9), 0 0 80px var(--accent-color); transform: scale(1.05); } }
-
-        @media (max-width: 850px) {
-            .main-container { flex-direction: column; }
-            .number-grid { aspect-ratio: auto; height: auto; flex: 1; }
-            .prize-panel { width: 100%; height: 40vh; }
-            .action-bar { flex-direction: column-reverse; height: auto; padding: 10px; gap: 10px; }
-            .action-left { width: 100%; justify-content: center; }
-            .action-right { width: 100%; justify-content: center; margin-left: 0; }
-            .cell { font-size: 1rem; }
-            .guide-grid { grid-template-columns: 1fr; }
-            .guide-list-container { border-right: none; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 10px; margin-bottom: 10px; max-height:150px; }
+        @media print {
+            @page { size: A4 portrait; margin: 10mm; }
+            body { background-color: white !important; color: black !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; font-family: sans-serif; }
+            body > * { display: none !important; }
+            body > #player-root { display: block !important; }
+            #player-root > * { display: none !important; }
+            #player-root > .pb-safe > main { display: block !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: none !important; }
+            .print-container { display: grid !important; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; visibility: visible !important; }
+            .print-container > * { display: block !important; visibility: visible !important; }
+            .ticket-wrapper { break-inside: avoid; page-break-inside: avoid; margin-bottom: 0 !important; }
+            .ticket-meta { color: #666 !important; font-size: 9pt !important; margin-bottom: 4px !important; display: flex !important; }
+            .ticket-card { box-shadow: none !important; border: 1px solid #000 !important; background: white !important; color: black !important; border-radius: 4px !important; width: 100% !important; transform: none !important; }
+            .ticket-header { background: #eee !important; color: black !important; border-bottom: 1px solid black !important; padding: 4px 8px !important; }
+            .ticket-header * { color: black !important; }
+            .ticket-grid { background: #000 !important; gap: 1px !important; border: 1px solid #000 !important; }
+            .grid-cell { background: white !important; color: black !important; font-weight: bold !important; font-size: 14pt !important; height: auto !important; aspect-ratio: 1/1; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="theme-glass">
 
-    <div id="rollOverlay">
-        <div class="roll-circle-outer">
-            <div class="roll-spinner" id="rollSpinner"></div>
-            <div id="bigNumber">00</div>
-        </div>
-        <div class="rolling-text" id="rollStatus">ROLLING...</div>
-    </div>
-
-    <div id="sharedBackdrop" class="winner-overlay"></div>
-
-    <div id="winnerBanner" class="popup-banner winner-style">
-        <div style="font-size:5rem; margin-bottom:10px; filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); animation: bounceIcon 1s infinite;">🏆</div>
-        <h1 class="winner-title">CONGRATULATIONS!</h1>
-        <div style="background:var(--input-bg); color:var(--accent-color); padding:8px 30px; border-radius:50px; display:inline-block; margin:20px 0; font-weight:bold; border:1px solid var(--accent-color); font-size: 1.2rem;" id="wbPrize">TOP LINE</div>
-        <div class="winner-name" id="wbName">WINNER</div>
-        <button class="btn btn-primary" onclick="closePopup()">Close</button>
-    </div>
-
-    <div id="prizesLeftBanner" class="popup-banner basket-style">
-        <div class="basket-icon-float" style="font-size:4rem; margin-bottom:10px; filter: drop-shadow(0 0 20px rgba(0,255,240,0.6)); animation: bounceIcon 1.5s infinite ease-in-out;">🎁</div>
-        <div style="font-size:1.5rem; color:var(--text-color); font-weight:bold; margin-bottom:10px;">Prizes Remaining</div>
-        <div class="basket-count" id="plCount">0</div>
-        <div id="plList" class="basket-list"></div>
-        <button class="btn btn-primary" style="margin-top:20px;" onclick="closePopup()">Okay</button>
-    </div>
-
-    <div id="creditsBanner" class="popup-banner credits-style">
-        <div style="font-size:4rem; margin-bottom:10px; filter: drop-shadow(0 0 20px rgba(127,0,255,0.6)); animation: bounceIcon 2s infinite ease-in-out;">ℹ️</div>
-        <div class="credits-title">INFO & CREDITS</div>
-        <div class="version-badge">Version 5.1</div>
-        <div class="dev-wrapper">
-            <div class="dev-label">Developed By</div>
-            <div class="dev-name">Banga</div>
-        </div>
-        <div class="love-note">Made with ❤️ for Party People</div>
-        <button class="btn btn-primary" style="margin-top:20px;" onclick="closePopup()">Close</button>
-    </div>
-
-    <header class="glass-panel" style="border-radius: 0; border-top: 0; border-left: 0; border-right: 0;">
-        <div id="gameTitle" title="Double click to edit">Tambola Night</div>
-        <div>
-            <button class="btn" onclick="openCredits()">ⓘ</button>
-            <button class="btn" onclick="openGuide()">❓</button>
-            <button class="btn" onclick="openSettings()">⚙️</button>
-        </div>
-    </header>
-
-    <div class="action-bar">
-        <div class="action-left" id="historyContainer">
-            <span class="history-label">HISTORY:</span>
-        </div>
-        <div class="action-right">
-            <button class="btn" onclick="askConfirmNewGame()">🔄 New Game</button>
-            <button id="rollBtn" class="btn btn-primary" style="font-size: 1.2rem; padding: 10px 30px;" onclick="game.rollDice()">
-                🎲 ROLL DICE
+    <!-- LANDING PAGE -->
+    <div id="landing-page">
+        <div class="landing-card">
+            <h1 class="landing-title">Tambola Party</h1>
+            <p class="landing-subtitle">The Ultimate House Party Game</p>
+            
+            <button class="mode-btn" onclick="selectMode('host')">
+                <div style="text-align:left;">
+                    <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.6;">Start New Game</div>
+                    <div>Host Table</div>
+                </div>
+                <span class="material-symbols-rounded mode-icon">grid_view</span>
             </button>
+
+            <button class="mode-btn player" onclick="selectMode('player')">
+                <div style="text-align:left;">
+                    <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; opacity:0.6;">Join Game</div>
+                    <div>Get Ticket</div>
+                </div>
+                <span class="material-symbols-rounded mode-icon">confirmation_number</span>
+            </button>
+
+            <div class="landing-footer">Version 6.5 • Host or Play</div>
         </div>
     </div>
 
-    <div class="main-container">
-        <div class="board-wrapper glass-panel">
-            <div class="number-grid" id="grid"></div>
+    <!-- HOST VIEW CONTAINER -->
+    <div id="host-view" style="display:none;">
+        <!-- Overlays -->
+        <div id="backdrop" class="modal-overlay"></div>
+
+        <div id="rollOverlay">
+            <div class="roll-circle"><div id="bigNumber">00</div></div>
+            <div id="rollStatus">ROLLING</div>
         </div>
-        <div class="prize-panel glass-panel">
-            <div class="prize-header">
-                <span>🏆 Prize Selection</span>
-                <div style="display:flex; gap:5px;">
-                    <button class="btn btn-sm" onclick="game.showPrizesLeft()" title="Prizes Left">🧺</button>
-                    <button class="btn btn-sm" onclick="askAddPrize()">+ Add</button>
+
+        <!-- Winner Banner -->
+        <div id="winnerBanner" class="banner">
+            <div style="font-size:5rem; margin-bottom:10px;">🏆</div>
+            <h2 style="margin:0; font-weight:900; text-transform:uppercase; color:var(--accent-gold);">Congratulations!</h2>
+            <div style="margin:20px 0; font-size:1.2rem; opacity:0.9;">The winner of</div>
+            <div id="wbPrize" style="background:var(--accent-blue); color:white; padding:10px 30px; border-radius:50px; display:inline-block; font-weight:800; font-size:1.2rem; margin-bottom:20px;">PRIZE NAME</div>
+            <div style="margin-bottom:10px; opacity:0.9;">is</div>
+            <div id="wbName" style="font-size:3rem; font-weight:900; line-height:1.1; color:var(--text-primary);">Winner Name</div>
+            <button class="btn btn-primary" style="margin-top:40px; width:100%; font-size:1.2rem; padding:15px;" onclick="ui.closeOverlays()">Celebrate!</button>
+        </div>
+
+        <!-- Credits Banner -->
+        <div id="creditsBanner" class="banner">
+            <div style="font-size:3rem; margin-bottom:15px;">❤️</div>
+            <h2 style="font-weight:900;">Credits</h2>
+            <div style="margin:20px 0;">
+                <div style="font-size:0.9rem; text-transform:uppercase; letter-spacing:1px; opacity:0.6;">Developed By</div>
+                <div style="font-size:2.5rem; font-weight:900; background: linear-gradient(90deg, #007AFF, #FF2D55); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Banga</div>
+            </div>
+            <p style="opacity:0.8;">Ultimate Party Tambola<br>Version 6.5</p>
+            <button class="btn" style="margin-top:20px; width:100%;" onclick="ui.closeOverlays()">Close</button>
+        </div>
+
+        <!-- Header -->
+        <header>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button class="btn btn-icon" onclick="goHome()" title="Back to Home" style="background: rgba(120,120,120,0.1); margin-right: 5px;">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </button>
+                <div id="gameTitle" onclick="game.editTitle()">Tambola Night</div>
+                <button class="btn btn-icon" onclick="game.toggleAudio()" id="audioBtn" title="Sound">
+                    <span class="material-symbols-rounded">volume_up</span>
+                </button>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-icon" onclick="ui.openCredits()" title="Credits">
+                    <span class="material-symbols-rounded">info</span>
+                </button>
+                <button class="btn btn-icon" style="background:var(--accent-gold); color:#000; border-color:rgba(0,0,0,0.1);" onclick="ui.openGuide()" title="How to Play">
+                    <span class="material-symbols-rounded">help</span>
+                </button>
+                <button class="btn btn-icon" id="autoBtn" onclick="game.toggleAutoplay()" title="Autoplay">
+                    <span class="material-symbols-rounded">play_circle</span>
+                </button>
+                <button class="btn btn-icon" onclick="ui.openModal('settingsModal')" title="Settings">
+                    <span class="material-symbols-rounded">settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div class="history-wrapper">
+                <span class="material-symbols-rounded" style="font-size:20px; opacity:0.5;">history</span>
+                <div class="history-container" id="historyList"></div>
+            </div>
+            <div style="display:flex; gap:10px; flex-shrink:0;">
+                <button class="btn" onclick="game.confirmReset()">
+                    <span class="material-symbols-rounded">refresh</span> New Game
+                </button>
+                <button id="rollBtn" class="btn btn-primary" style="padding: 10px 30px; font-size:1.1rem;" onclick="game.rollDice()">
+                    <span class="material-symbols-rounded">casino</span> ROLL
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <div class="board-wrapper glass-panel">
+                <div class="number-grid" id="grid"></div>
+            </div>
+            <div class="prize-panel glass-panel">
+                <div class="prize-header">
+                    <span>Prizes</span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn btn-sm" onclick="ui.openStatsModal()" title="Prize Stats">
+                            <span class="material-symbols-rounded" style="font-size:18px">pie_chart</span>
+                        </button>
+                        <button class="btn btn-sm btn-primary" onclick="ui.openModal('addPrizeModal')">
+                            <span class="material-symbols-rounded" style="font-size:18px">add</span> Add
+                        </button>
+                    </div>
+                </div>
+                <div class="prize-list" id="prizeList"></div>
+            </div>
+        </div>
+
+        <!-- Stats Modal -->
+        <div id="statsModal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Game Status</h3>
+                <button class="btn btn-icon" onclick="ui.closeModal('statsModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="stat-card">
+                    <div class="stat-value" id="statRemaining">0</div>
+                    <div class="stat-label">Prizes Remaining</div>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <div class="stat-card" style="margin-bottom:0; background:rgba(0,0,0,0.03);">
+                        <div class="stat-value" id="statClaimed" style="font-size:1.8rem; color:var(--text-primary);">0</div>
+                        <div class="stat-label">Claimed</div>
+                    </div>
+                    <div class="stat-card" style="margin-bottom:0; background:rgba(0,0,0,0.03);">
+                        <div class="stat-value" id="statTotal" style="font-size:1.8rem; color:var(--text-primary);">0</div>
+                        <div class="stat-label">Total Prizes</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="statProgress"></div>
+                </div>
+                <div style="text-align:center; margin-top:8px; font-size:0.8rem; opacity:0.6;">Progress</div>
+                <div style="margin-top:20px; font-weight:800; opacity:0.8; font-size:0.9rem; text-transform:uppercase; letter-spacing:1px;">Remaining Prizes</div>
+                <div id="statList" class="stat-list"></div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div id="deleteConfirmModal" class="modal" style="max-width: 350px;">
+            <div class="modal-header" style="border-bottom:none; padding-bottom:0;">
+                <button class="btn btn-icon" style="margin-left:auto;" onclick="ui.closeModal('deleteConfirmModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body" style="text-align:center; padding-top:0;">
+                <span class="material-symbols-rounded" style="font-size:48px; color:#FF3B30; margin-bottom:15px;">delete</span>
+                <h3 style="margin:0 0 10px 0;">Delete Prize?</h3>
+                <p style="opacity:0.7; margin-bottom:25px;">Are you sure you want to remove this prize? This action cannot be undone.</p>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn" style="flex:1" onclick="ui.closeModal('deleteConfirmModal')">Cancel</button>
+                    <button class="btn btn-danger" style="flex:1" onclick="game.confirmDeletePrize()">Delete</button>
                 </div>
             </div>
-            <div class="prize-list" id="prizeList"></div>
         </div>
+
+        <!-- Claim Modal -->
+        <div id="claimModal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Claim Prize</h3>
+                <button class="btn btn-icon" onclick="ui.closeModal('claimModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Prize</label>
+                    <input type="text" id="claimPrizeName" disabled style="opacity:0.7">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Winner Name</label>
+                    <input type="text" id="claimWinnerName" placeholder="Enter name...">
+                </div>
+                <button class="btn btn-primary" style="width:100%" onclick="game.submitClaim()">Confirm Win</button>
+            </div>
+        </div>
+
+        <!-- Edit Prize Modal -->
+        <div id="editPrizeModal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Prize</h3>
+                <button class="btn btn-icon" onclick="ui.closeModal('editPrizeModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Prize Name</label>
+                    <input type="text" id="editPrizeName">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="editPrizeAmount">
+                </div>
+                <button class="btn btn-primary" style="width:100%" onclick="game.submitEditPrize()">Save Changes</button>
+            </div>
+        </div>
+
+        <!-- Add Prize Modal -->
+        <div id="addPrizeModal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Prize</h3>
+                <button class="btn btn-icon" onclick="ui.closeModal('addPrizeModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Prize Name</label>
+                    <input type="text" id="addPrizeName" placeholder="e.g. Early 7">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <input type="number" id="addPrizeAmount" value="100">
+                </div>
+                <button class="btn btn-primary" style="width:100%" onclick="game.submitAddPrize()">Add Prize</button>
+            </div>
+        </div>
+
+        <!-- Guide Modal -->
+        <div id="guideModal" class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Winning Patterns</h3>
+                <button class="btn btn-icon" onclick="ui.closeModal('guideModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="guide-grid">
+                    <div class="guide-list" id="guideList"></div>
+                    <div class="guide-right-col">
+                        <div style="position:relative;">
+                            <div class="dummy-ticket" id="dummyTicket"></div>
+                            <button class="btn btn-sm btn-secondary" onclick="ui.randomiseDummyTicket()" style="margin-top:10px; width:100%; display:flex; gap:5px; justify-content:center;">
+                                <span class="material-symbols-rounded" style="font-size:16px;">shuffle</span> Randomise Ticket
+                            </button>
+                        </div>
+                        <div class="guide-desc-box">
+                            <strong style="display:block; margin-bottom:5px; color:var(--accent-blue);" id="guideTitleDesc">Pattern Name</strong>
+                            <span id="guideDesc">Select a pattern to see details.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Settings</h3>
+                <button class="btn btn-icon" onclick="ui.closeModal('settingsModal')"><span class="material-symbols-rounded">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <div class="settings-section-title">Visuals</div>
+                    <div class="form-group">
+                        <label class="form-label">Theme</label>
+                        <select id="themeSelect" onchange="game.setTheme(this.value)">
+                            <option value="theme-glass">Glass Light</option>
+                            <option value="theme-dark">Midnight Dark</option>
+                            <option value="theme-royal">Royal Purple</option>
+                            <option value="theme-nature">Nature Green</option>
+                            <option value="theme-sunset">Sunset Orange</option>
+                            <option value="theme-ocean">Ocean Teal</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Roll Overlay Opacity</label>
+                        <input type="range" id="opacityRange" min="0.1" max="1" step="0.1" onchange="game.updateSettings()">
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-section-title">Audio & Voice</div>
+                    <div class="form-group">
+                        <label class="form-label">Voice (TTS)</label>
+                        <select id="voiceSelect" onchange="game.setVoice(this.value)">
+                            <option value="default">Default Browser Voice</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phrase Style</label>
+                        <select id="phraseSelect" onchange="game.setPhraseGroup(this.value)">
+                            <option value="english">Classic English</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="bollywood">Bollywood</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="settings-section" style="margin-bottom:0;">
+                    <div class="settings-section-title">Gameplay</div>
+                    <div class="form-group">
+                        <label class="form-label">Roll Speed</label>
+                        <input type="range" id="speedRange" min="1000" max="5000" step="100" onchange="game.updateSettings()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <canvas id="confetti" style="position:fixed; top:0; left:0; pointer-events:none; z-index:1800;"></canvas>
     </div>
 
-    <div id="inputModalContainer">
-        <div class="input-box">
-            <div class="input-title" id="inputTitle">Title</div>
-            <input type="text" class="input-field" id="inputField" placeholder="">
-            <div class="input-actions">
-                <button class="btn" onclick="closeInputModal(false)">Cancel</button>
-                <button class="btn btn-primary" onclick="closeInputModal(true)">OK</button>
-            </div>
-        </div>
-    </div>
+    <!-- PLAYER VIEW CONTAINER -->
+    <div id="player-root" style="display:none;"></div>
 
-    <div id="settingsModal" class="modal">
-        <div class="modal-header">
-            <h2>Settings</h2>
-            <button class="modal-close-btn" onclick="closeModal('settingsModal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="setting-card">
-                <label>Visual Theme</label>
-                <select id="themeSelect" onchange="game.setTheme(this.value)">
-                    <option value="theme-glass">Glass (Gradient)</option>
-                    <option value="theme-night">Night Mode</option>
-                    <option value="theme-royal">Royal Purple</option>
-                    <option value="theme-classic">Classic White</option>
-                </select>
-            </div>
-            <div class="setting-card">
-                <label>Roll Duration</label>
-                <div class="range-wrap">
-                    <input type="range" class="range" id="rollDuration" min="1000" max="8000" step="100" oninput="updateBubble(this)" onchange="game.updateSettings()">
-                    <output class="bubble" id="durationBubble"></output>
-                </div>
-            </div>
-            <div class="setting-card">
-                <label>Roll Background Opacity</label>
-                <div class="range-wrap">
-                    <input type="range" class="range" id="rollOpacity" min="20" max="100" step="5" oninput="updateOpacityBubble(this)" onchange="game.updateSettings()">
-                    <output class="bubble" id="opacityBubble"></output>
-                </div>
-            </div>
-            <div class="setting-card">
-                <label>TTS Mode</label>
-                <select id="ttsMode" onchange="game.updateSettings()">
-                    <option value="both">Both (Number + Phrase)</option>
-                    <option value="number">Number Only</option>
-                    <option value="phrase">Phrase Only</option>
-                    <option value="off">Off</option>
-                </select>
-            </div>
-            <div class="setting-card">
-                <label>Phrase Type</label>
-                <select id="phraseGroup" onchange="game.updateSettings()">
-                    <option value="english">Classic (English)</option>
-                    <option value="hindi">Contemporary (Hindi)</option>
-                    <option value="bollywood">Bollywood</option>
-                </select>
-            </div>
-            <div class="setting-card">
-                <label>History Opacity</label>
-                <div class="range-wrap">
-                    <input type="range" class="range" min="0" max="100" value="100" oninput="document.getElementById('historyContainer').style.opacity = this.value/100">
-                </div>
-            </div>
-            <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="openPhraseEditor()">✏️ Edit Phrases</button>
-        </div>
-    </div>
-
-    <div id="phraseEditorModal" class="modal">
-        <div class="modal-header">
-            <h2>Edit Phrases</h2>
-            <button class="modal-close-btn" onclick="closeModal('phraseEditorModal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="setting-card">
-                <label>Select Category</label>
-                <select id="editCategorySelect" onchange="renderPhraseEditor()">
-                    <option value="english">English</option>
-                    <option value="hindi">Hindi</option>
-                    <option value="bollywood">Bollywood</option>
-                </select>
-            </div>
-            <div id="phraseEditorList" class="phrase-edit-list"></div>
-            <div style="display:flex; gap:10px;">
-                <button class="btn btn-primary" style="flex:1" onclick="savePhrases()">Save Changes</button>
-                <button class="btn btn-danger" onclick="resetPhrases()">Reset Default</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="guideModal" class="modal">
-        <div class="modal-header">
-            <h2>How to Play</h2>
-            <button class="modal-close-btn" onclick="closeModal('guideModal')">✕</button>
-        </div>
-        <div class="modal-body">
-            <div class="guide-grid">
-                <div class="guide-list-container" id="guideList">
-                    <div class="guide-item" onclick="highlightPattern('Early 5')">Early 5</div>
-                    <div class="guide-item" onclick="highlightPattern('Top Line')">Top Line</div>
-                    <div class="guide-item" onclick="highlightPattern('Middle Line')">Middle Line</div>
-                    <div class="guide-item" onclick="highlightPattern('Bottom Line')">Bottom Line</div>
-                    <div class="guide-item" onclick="highlightPattern('Corners')">Corners</div>
-                    <div class="guide-item" onclick="highlightPattern('Full House')">Full House</div>
-                    <div class="guide-item" onclick="highlightPattern('Temperature')">Temperature</div>
-                    <div class="guide-item" onclick="highlightPattern('Jawaani')">Jawaani (1-49)</div>
-                    <div class="guide-item" onclick="highlightPattern('Budhapa')">Budhapa (50-90)</div>
-                    <div class="guide-item" onclick="highlightPattern('Pyramid')">Pyramid</div>
-                    <div class="guide-item" onclick="highlightPattern('Star')">Star</div>
-                    <div class="guide-item" onclick="highlightPattern('Bamboo')">Bamboo</div>
-                    <div class="guide-item" onclick="highlightPattern('Kings Corner')">King's Corner</div>
-                    <div class="guide-item" onclick="highlightPattern('Queens Corner')">Queen's Corner</div>
-                    <div class="guide-item" onclick="highlightPattern('Breakfast')">Breakfast</div>
-                    <div class="guide-item" onclick="highlightPattern('Lunch')">Lunch</div>
-                    <div class="guide-item" onclick="highlightPattern('Dinner')">Dinner</div>
-                </div>
-                <div id="dtContainer" class="dummy-ticket-container">
-                    <div class="dummy-ticket" id="dummyTicket"></div>
-                    <div id="prizeDesc">Select a prize to see logic.</div>
-                    <button id="popOutClose" class="btn btn-primary" onclick="closePopOut()">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <canvas id="confetti" style="position:fixed; top:0; left:0; pointer-events:none; z-index:1900;"></canvas>
-
+    <!-- --- CONTROL LOGIC --- -->
     <script>
-        /** Tambola Game Logic V5.1 */
+        function selectMode(mode) {
+            if (mode === 'host') {
+                if(confirm("Start a new game as Host? This will open the calling board.")) {
+                    document.getElementById('landing-page').style.display = 'none';
+                    document.getElementById('host-view').style.display = 'flex';
+                    // Apply Host specific global styles via class
+                    document.body.classList.add('host-mode');
+                    startHostGame();
+                }
+            } else if (mode === 'player') {
+                if(confirm("Join as a Player? This will generate your tickets.")) {
+                    document.getElementById('landing-page').style.display = 'none';
+                    document.getElementById('player-root').style.display = 'block';
+                    // Reset body to allow scrolling for player
+                    document.body.style.background = 'var(--bg-app)';
+                    if(window.mountPlayerApp) window.mountPlayerApp();
+                }
+            }
+        }
+
+        function goHome() {
+            if(confirm("Return to Home Screen? This will hide your current game view.")) {
+                document.getElementById('host-view').style.display = 'none';
+                document.getElementById('player-root').style.display = 'none';
+                document.getElementById('landing-page').style.display = 'flex';
+                document.body.classList.remove('host-mode');
+                document.body.style.background = 'var(--bg-gradient)'; // Reset to default landing background
+            }
+        }
+    </script>
+
+    <!-- --- HOST GAME LOGIC (File 1) --- -->
+    <script>
         const defaultPhrases = {
             english: [null, "Kelly's Eye", "One Little Duck", "Cup of Tea", "Knock at the Door", "Man Alive", "Tom Mix", "Lucky Seven", "Garden Gate", "Doctor's Orders", "Boris's Den", "Legs Eleven", "One Dozen", "Unlucky for Some", "Valentine's Day", "Young and Keen", "Sweet Sixteen", "Dancing Queen", "Coming of Age", "Goodbye Teens", "One Score", "Key of the Door", "Two Little Ducks", "Thee and Me", "Two Dozen", "Duck and Dive", "Pick and Mix", "Gateway to Heaven", "In a State", "Rise and Shine", "Dirty Gertie", "Get Up and Run", "Buckle My Shoe", "All the Threes", "Ask for More", "Jump and Jive", "Three Dozen", "More than Eleven", "Christmas Cake", "Steps", "Life Begins", "Time for Fun", "Winnie the Pooh", "Down on Your Knees", "Droopy Drawers", "Halfway There", "Up to Tricks", "Four and Seven", "Four Dozen", "PC", "Half a Century", "Tweak of the Thumb", "Danny La Rue", "Stuck in the Tree", "Clean the Floor", "Snakes Alive", "Shotts Bus", "Heinz Varieties", "Make Them Wait", "Brighton Line", "Five Dozen", "Baker's Bun", "Turn the Screw", "Tickle Me 63", "Red Raw", "Old Age Pension", "Clickety Click", "Made in Heaven", "Saving Grace", "Any Way Up", "Three Score and Ten", "Bang on the Drum", "Six Dozen", "Queen Bee", "Hit the Floor", "Strive and Strive", "Trombones", "Sunset Strip", "39 More Steps", "One More Time", "Eight and Blank", "Stop and Run", "Straight on Through", "Time for Tea", "Seven Dozen", "Staying Alive", "Between the Sticks", "Torquay in Devon", "Two Fat Ladies", "Nearly There", "Top of the Shop"],
-            hindi: [null, "Ek Dum", "Do number ka kaam", "Teen Tigada", "Chaar yaar", "Hum Paanch", "Innings ki pehli ball", "Saath nibhana", "Thath", "Nav Grah", "Bus Number", "Ek aur ek gyarah", "Bara baje", "Tera mera", "Bachhon ka din", "Azadi", "Solah baras ki", "Satra khatra", "Thaat", "Unni", "Ek score", "Shagun", "Do Hanso ka joda", "Teis", "Chaubis", "Chandi", "Chabbis", "Satais", "Uthais", "Unatees", "Tees", "Ikattees", "Battis", "Tetees", "Chautis", "Paintis", "Chattis ka aankda", "Sainthis", "Adhtis", "Untalis", "Alibaba Chalis Chor", "Ek aur Chalis", "Bharat Chodo", "Taintalis", "Chauvalis", "Pentalis", "Chiyalis", "Senthalis", "Adhtalis", "Unchas", "Ardha Shatak", "Ikavan", "Bavan", "Tirpan", "Chauvan", "Pachpan Bachpan", "Chappan", "Satavan", "Athavan", "Unsath", "Saath", "Iksath", "Basath", "Tirsath", "Chausath", "Pensath", "Chachhat", "Sadsath", "Adhsath", "Ulta Pulta", "Sattar", "Ikhattar", "Bahattar", "Tihattar", "Chauhattar", "Pichhattar", "Chihattar", "Thanda Sata-satt", "Athhattar", "Unnasi", "Assi", "Ikyasi", "Byasi", "Tirasi", "Chaurasi", "Pachasi", "Chiyasi", "Sattaasi", "Moti Aunties", "Navasi", "Nanna Munna Rahi"],
-            bollywood: [null, "Don ko pakadna mushkil hi nahi...", "Do Dil Mil Rahe Hain", "3 Idiots", "Krazzy 4", "Hum Paanch", "Dilli 6", "Saat Samundar Paar", "Aathvaan Ajooba", "Number 9", "Dus Numbri", "Ek Aur Ek Gyarah", "Barah Aana", "Tera Mera Saath Rahen", "Chaudhvin Ka Chand", "15th August", "Solah Baras Ki", "Satra Pe Khatra", "Athara Baras Ki", "1947 Earth", "Bees Saal Baad", "Table No 21", "Do Hanso Ka Joda", "23rd March 1931", "24 Ghante", "Pachhis (Karan Arjun)", "Special 26", "Twenty Seven Down", "Kudi da weight 28", "Umar hai 29", "Tees Maar Khan", "Aankh Marey", "Battis Gul", "Radha Teri Chunari", "Dil Mange More", "Jaane Jaan Dhoondhta", "36 China Town", "Mere Sapno Ki Rani", "Do Lafjon Ki Hai", "Tumhi Ho Bandhu", "Ali Baba 40 Chor", "Ektaalis", "Shri 420", "Mein Rang Sharbaton Ka", "Lungi Dance", "Aaj Blue Hain Paani", "Tum Hi Ho", "AK-47", "Balam Pichkari", "Dilli Wali Girl Friend", "Pachaas", "Shubh Number", "Baavan Pattey", "Tirangaa", "Chor Machaye Shor", "Pachpan", "Ab Tak Chhappan", "Mangal Pandey", "Time to Retire", "Unsath", "Saath", "Iksath", "Basath", "Tirsath", "64 Squares", "Aamir Khan Born", "Chakke Pe Chakka", "Akshay Kumar Born", "Vaada Raha Pyaar Se", "Ulta Pulta", "Sattar Minute", "Border (1971)", "72 Hoorain", "Tihattar", "Chauhattar", "Sholay Released", "Abhishek Bachchan Born", "Hum Saath Saath Hain", "Khiladi 786", "Unnasi", "Assi Tassi", "8x10 Tasveer", "Byasi", "83 The Movie", "Punjab 1984", "Pachasi", "Chiyasi", "Sattaasi", "Qayamat Se Qayamat Tak", "Navasi", "Band Baaja Baraat"]
+            hindi: [null, "Ek Dum", "Do number ka kaam", "Teen Tigada", "Chaar yaar", "Hum Paanch", "Innings ki pehli ball", "Saath nibhana", "Thaath", "Nav Grah", "Bus Number", "Ek aur ek gyarah", "Bara baje", "Tera mera", "Bachhon ka din", "Azadi", "Solah baras ki", "Satra khatra", "Thaat", "Unni", "Ek score", "Shagun", "Do Hanso ka joda", "Teis", "Chaubis", "Chandi", "Chabbis", "Satais", "Uthais", "Unatees", "Tees", "Ikattees", "Battis", "Tetees", "Chautis", "Paintis", "Chattis ka aankda", "Sainthis", "Adthis", "Untalis", "Alibaba Chalis Chor", "Ek aur Chalis", "Bharat Chodo", "Taintalis", "Chauvalis", "Pentalis", "Chiyalis", "Senthalis", "Adthalis", "Unchas", "Ardha Shatak", "Ikavan", "Bavan", "Tirpan", "Chauvan", "Pachpan Bachpan", "Chappan", "Satavan", "Athavan", "Unsath", "Saath", "Iksath", "Basath", "Tirsath", "Chausath", "Pensath", "Chachhat", "Sadsath", "Adsath", "Ulta Pulta", "Sattar", "Ikhattar", "Bahattar", "Tihattar", "Chauhattar", "Pichhattar", "Chihattar", "Thanda Sata-satt", "Athhattar", "Unnasi", "Assi", "Ikyasi", "Byasi", "Tirasi", "Chaurasi", "Pachasi", "Chiyasi", "Sattaasi", "Moti Aunties", "Navasi", "Nanna Munna Rahi"],
+            bollywood: [null, "Don ko pakadna mushkil hi nahi...", "Do Dil Mil Rahe Hain", "3 Idiots", "Krazzy 4", "Hum Paanch", "Dilli 6", "Saat Samundar Paar", "Aathvaan Ajooba", "Number 9", "Dus Numbri", "Ek Aur Ek Gyarah", "Barah Aana", "Tera Mera Saath Rahen", "Chaudhvin Ka Chand", "15th August", "Solah Baras Ki", "Satra Pe Khatra", "Athara Baras Ki", "1947 Earth", "Bees Saal Baad", "Table No 21", "Do Hanso Ka Joda", "23rd March 1931", "24 Ghante", "Pachhis (Karan Arjun)", "Special 26", "Twenty Seven Down", "Kudi da weight 28", "Umar hai 29", "Tees Maar Khan", "Aankh Marey", "Battis Gul", "Radha Teri Chunari", "Dil Mange More", "Jaane Jaan Dhoondhta", "36 China Town", "Mere Sapno Ki Rani", "Do Lafzon Ki Hai", "Tumhi Ho Bandhu", "Ali Baba 40 Chor", "Ektaalis", "Shri 420", "Mein Rang Sharbaton Ka", "Lungi Dance", "Aaj Blue Hain Paani", "Tum Hi Ho", "AK-47", "Balam Pichkari", "Dilli Wali Girl Friend", "Pachaas", "Shubh Number", "Baavan Pattey", "Tirangaa", "Chor Machaye Shor", "Pachpan", "Ab Tak Chhappan", "Mangal Pandey", "Time to Retire", "Unsath", "Saath", "Iksath", "Basath", "Tirsath", "64 Squares", "Aamir Khan Born", "Chakke Pe Chakka", "Akshay Kumar Born", "Vaada Raha Pyaar Se", "Ulta Pulta", "Sattar Minute", "Border (1971)", "72 Hoorain", "Tihattar", "Chauhattar", "Sholay Released", "Abhishek Bachchan Born", "Hum Saath Saath Hain", "Khiladi 786", "Unnasi", "Assi Tassi", "8x10 Tasveer", "Byasi", "83 The Movie", "Punjab 1984", "Pachasi", "Chiyasi", "Sattaasi", "Qayamat Se Qayamat Tak", "Navasi", "Band Baaja Baraat"]
         };
 
-        const defaultPrizes = [ { id:1, name:"Early Five", amount:100 }, { id:2, name:"Top Line", amount:100 }, { id:3, name:"Middle Line", amount:100 }, { id:4, name:"Bottom Line", amount:100 }, { id:5, name:"Corners", amount:100 }, { id:6, name:"Full House", amount:200 }, { id:7, name:"Temperature", amount:100 }, { id:8, name:"Jawaani", amount:100 }, { id:9, name:"Budhapa", amount:100 }, { id:10, name:"Pyramid", amount:100 }, { id:11, name:"Star", amount:100 }, { id:12, name:"Bamboo", amount:100 }, { id:13, name:"King's Corner", amount:100 }, { id:14, name:"Queen's Corner", amount:100 }, { id:15, name:"Breakfast", amount:100 }, { id:16, name:"Lunch", amount:100 }, { id:17, name:"Dinner", amount:100 } ];
-        const explanations = { 'Early 5':"First 5 numbers matched.", 'Top Line':"All 5 numbers in 1st row.", 'Middle Line':"All 5 numbers in 2nd row.", 'Bottom Line':"All 5 numbers in 3rd row.", 'Corners':"First & last numbers of top & bottom rows.", 'Full House':"All 15 numbers matched.", 'Temperature':"Smallest & Largest numbers.", 'Jawaani':"All numbers 1-49.", 'Budhapa':"All numbers 50-90.", 'Pyramid':"Top: 3rd | Mid: 2nd,4th | Bot: 1st,3rd,5th", 'Star':"4 Corners + Middle of middle row.", 'Bamboo':"Middle (3rd) number of each row.", 'Kings Corner':"Last number of every row.", 'Queens Corner':"First number of every row.", 'Breakfast':"Cols 1-3.", 'Lunch':"Cols 4-6.", 'Dinner':"Cols 7-9." };
+        const defaultPrizes = [
+            { id:1, name:"Early 5", amount:100 },
+            { id:2, name:"Top Line", amount:100 },
+            { id:3, name:"Middle Line", amount:100 },
+            { id:4, name:"Bottom Line", amount:100 },
+            { id:5, name:"Corners", amount:100 },
+            { id:6, name:"Full House", amount:200 },
+            { id:7, name:"Temperature", amount:100 },
+            { id:8, name:"Jawaani", amount:100 },
+            { id:9, name:"Budhapa", amount:100 },
+            { id:10, name:"Pyramid", amount:100 },
+            { id:11, name:"Star", amount:100 },
+            { id:12, name:"Bamboo", amount:100 },
+            { id:13, name:"King's Corner", amount:100 },
+            { id:14, name:"Queen's Corner", amount:100 },
+            { id:15, name:"Breakfast", amount:100 },
+            { id:16, name:"Lunch", amount:100 },
+            { id:17, name:"Dinner", amount:100 }
+        ];
+
+        const guidePatterns = {
+            'Early 5': "To win Early 5, you must be the first person to cross off any 5 numbers on your ticket. These numbers can be anywhere in any row or column. It's usually the fastest prize!",
+            'Top Line': "Cross off all 5 numbers in the very first row of your ticket. This is sometimes called the 'First Line' or 'Jaldi 5' in some variations, but strictly refers to the top horizontal row.",
+            'Middle Line': "Cross off all 5 numbers in the second (middle) horizontal row of your ticket. Ensure all numbers in this specific row are called.",
+            'Bottom Line': "Cross off all 5 numbers in the third (bottom) horizontal row of your ticket. This completes the horizontal set of line prizes.",
+            'Corners': "You need to mark the 4 specific corner numbers of the ticket: The first number of the Top Row, the last number of the Top Row, the first number of the Bottom Row, and the last number of the Bottom Row.",
+            'Full House': "The big jackpot! You must cross off every single number (all 15) on your ticket. The first person to do this wins the game.",
+            'Temperature': "Cross off the Smallest number and the Largest number on your ticket. These are the absolute minimum and maximum values present on your grid.",
+            'Jawaani': "Cross off all numbers on your ticket that are between 1 and 49 (Small numbers).",
+            'Budhapa': "Cross off all numbers on your ticket that are between 50 and 90 (Large numbers).",
+            'Pyramid': "Imagine a pyramid shape: You need the center number of the Top Row, the 2nd and 4th numbers of the Middle Row, and the 1st, 3rd, and 5th numbers of the Bottom Row.",
+            'Star': "This combines the 'Corners' with the 'Bullseye'. You need the 4 Corner numbers plus the exact center number of your ticket (Middle row, middle position number).",
+            'Bamboo': "Also known as 'Laddu'. You need to cross off the middle number (3rd number) of the Top Row, Middle Row, and Bottom Row. Just these 3 numbers.",
+            'King\'s Corner': "Cross off the very last number in each of the three rows (Top right, Middle right, Bottom right).",
+            'Queen\'s Corner': "Cross off the very first number in each of the three rows (Top left, Middle left, Bottom left).",
+            'Breakfast': "Cross off all numbers that fall in the first three vertical columns (Columns 1, 2, and 3) of the ticket.",
+            'Lunch': "Cross off all numbers that fall in the middle three vertical columns (Columns 4, 5, and 6) of the ticket.",
+            'Dinner': "Cross off all numbers that fall in the last three vertical columns (Columns 7, 8, and 9) of the ticket."
+        };
+
+        const AudioSys = {
+            ctx: null,
+            init: function() {
+                if(!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                if(this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            playTick: function() {
+                if(!game.audioEnabled) return;
+                this.init();
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.connect(g); g.connect(this.ctx.destination);
+                o.type = 'triangle'; // Sharp click
+                o.frequency.setValueAtTime(1200, this.ctx.currentTime);
+                g.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.05); // Short decay
+                o.start(); o.stop(this.ctx.currentTime + 0.05);
+            },
+            playFinalTick: function() {
+                if(!game.audioEnabled) return;
+                this.init();
+                // Heavier "Thud" or "Tock"
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.connect(g); g.connect(this.ctx.destination);
+                o.type = 'square';
+                o.frequency.setValueAtTime(400, this.ctx.currentTime);
+                o.frequency.exponentialRampToValueAtTime(50, this.ctx.currentTime + 0.1); // Pitch drop
+                g.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+                o.start(); o.stop(this.ctx.currentTime + 0.1);
+            },
+            playTrumpet: function() {
+                if(!game.audioEnabled) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [
+                    { f: 523.25, s: 0, d: 0.1 },     // C4
+                    { f: 523.25, s: 0.15, d: 0.1 },  // C4
+                    { f: 523.25, s: 0.3, d: 0.1 },   // C4
+                    { f: 783.99, s: 0.45, d: 0.8 }   // G4 (Long)
+                ];
+
+                notes.forEach(n => {
+                    const o = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    o.type = 'sawtooth'; // Trumpet-like timbre
+                    
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = "lowpass";
+                    filter.frequency.value = 2000;
+
+                    o.connect(filter);
+                    filter.connect(g);
+                    g.connect(this.ctx.destination);
+
+                    o.frequency.value = n.f;
+                    
+                    g.gain.setValueAtTime(0, now + n.s);
+                    g.gain.linearRampToValueAtTime(0.15, now + n.s + 0.05); // Attack
+                    g.gain.linearRampToValueAtTime(0.1, now + n.s + n.d - 0.05); // Decay/Sustain
+                    g.gain.linearRampToValueAtTime(0, now + n.s + n.d); // Release
+
+                    o.start(now + n.s);
+                    o.stop(now + n.s + n.d + 0.1);
+                });
+            }
+        };
 
         class TambolaGame {
             constructor() {
-                this.state = this.loadState() || { called: [], history: [], prizes: JSON.parse(JSON.stringify(defaultPrizes)), name: "Tambola Night", settings: { theme: 'theme-glass', ttsMode: 'both', phraseGroup: 'english', rollDuration: "4000", rollOpacity: "90" }, customPhrases: JSON.parse(JSON.stringify(defaultPhrases)) };
-                if(!this.state.customPhrases) this.state.customPhrases = JSON.parse(JSON.stringify(defaultPhrases));
-                this.isRolling = false; this.audioCtx = null; this.init();
+                this.state = JSON.parse(localStorage.getItem('tambola_v6_3')) || {
+                    called: [], history: [], 
+                    prizes: JSON.parse(JSON.stringify(defaultPrizes)),
+                    settings: { 
+                        theme: 'theme-glass', 
+                        speed: 2500, 
+                        phraseGroup: 'english', 
+                        rollOpacity: 0.3,
+                        voiceURI: null
+                    },
+                    title: "Tambola Night"
+                };
+                this.isRolling = false;
+                this.isAutoplay = false;
+                this.audioEnabled = true;
+                this.timer = null;
+                this.activePrizeId = null; 
+                this.activeDeleteId = null;
+                this.voices = [];
+                this.selectedVoiceURI = this.state.settings.voiceURI;
+                this.init();
             }
+
             init() {
-                this.setTheme(this.state.settings.theme); this.renderGrid(); this.renderPrizes(); this.renderHistory();
-                document.getElementById('gameTitle').innerText = this.state.name;
-                document.getElementById('gameTitle').addEventListener('dblclick', () => { promptCustom("Enter Game Name:", this.state.name, (n) => { if(n) { this.state.name = n; document.getElementById('gameTitle').innerText = n; this.saveState(); } }); });
-                document.getElementById('themeSelect').value = this.state.settings.theme; document.getElementById('ttsMode').value = this.state.settings.ttsMode; document.getElementById('phraseGroup').value = this.state.settings.phraseGroup;
-                document.getElementById('rollDuration').value = this.state.settings.rollDuration; document.getElementById('rollOpacity').value = this.state.settings.rollOpacity;
-                updateBubble(document.getElementById('rollDuration')); updateOpacityBubble(document.getElementById('rollOpacity')); this.applyOpacity();
+                this.setTheme(this.state.settings.theme);
+                this.setRollOpacity(this.state.settings.rollOpacity);
+                this.renderGrid();
+                this.renderHistory();
+                this.renderPrizes();
+                
+                const titleEl = document.getElementById('gameTitle');
+                if(titleEl) titleEl.innerText = this.state.title || "Tambola Night";
+                
+                const themeSel = document.getElementById('themeSelect');
+                if(themeSel) themeSel.value = this.state.settings.theme;
+                
+                const phraseSel = document.getElementById('phraseSelect');
+                if(phraseSel) phraseSel.value = this.state.settings.phraseGroup;
+                
+                const speedR = document.getElementById('speedRange');
+                if(speedR) speedR.value = this.state.settings.speed;
+                
+                const opacR = document.getElementById('opacityRange');
+                if(opacR) opacR.value = this.state.settings.rollOpacity || 0.3;
+
+                const populateVoices = () => {
+                    this.voices = window.speechSynthesis.getVoices();
+                    const select = document.getElementById('voiceSelect');
+                    if(select) {
+                        select.innerHTML = '<option value="default">Default Browser Voice</option>';
+                        this.voices.forEach(v => {
+                            const opt = document.createElement('option');
+                            opt.value = v.voiceURI;
+                            opt.text = `${v.name} (${v.lang})`;
+                            select.appendChild(opt);
+                        });
+                        if (this.state.settings.voiceURI) {
+                             select.value = this.state.settings.voiceURI;
+                        }
+                    }
+                };
+                
+                window.speechSynthesis.onvoiceschanged = populateVoices;
+                populateVoices(); 
             }
-            loadState() { return JSON.parse(localStorage.getItem('tambola_state_v4')); }
-            saveState() { localStorage.setItem('tambola_state_v4', JSON.stringify(this.state)); }
-            renderGrid() {
-                const grid = document.getElementById('grid'); grid.innerHTML = ''; const last = this.state.history[0];
-                for(let i=1; i<=90; i++) { const c = document.createElement('div'); c.className = 'cell'; if(this.state.called.includes(i)) c.classList.add('called'); if(i === last) c.classList.add('last-called'); c.id = `cell-${i}`; c.innerText = i; grid.appendChild(c); }
+
+            save() { localStorage.setItem('tambola_v6_3', JSON.stringify(this.state)); }
+
+            setVoice(v) { 
+                this.selectedVoiceURI = v; 
+                this.state.settings.voiceURI = v;
+                this.save();
+                
+                if(this.audioEnabled) {
+                    const u = new SpeechSynthesisUtterance("Test Voice");
+                    if(v !== 'default') {
+                         const voiceObj = this.voices.find(voice => voice.voiceURI === v);
+                         if(voiceObj) u.voice = voiceObj;
+                    }
+                    window.speechSynthesis.speak(u);
+                }
             }
+
+            editTitle() {
+                const newTitle = prompt("Enter Game Title:", this.state.title);
+                if(newTitle && newTitle.trim() !== "") {
+                    this.state.title = newTitle.trim();
+                    document.getElementById('gameTitle').innerText = this.state.title;
+                    this.save();
+                }
+            }
+
+            toggleAudio() {
+                this.audioEnabled = !this.audioEnabled;
+                document.getElementById('audioBtn').querySelector('span').innerText = this.audioEnabled ? 'volume_up' : 'volume_off';
+                if(this.audioEnabled) AudioSys.init();
+            }
+
+            toggleAutoplay() {
+                this.isAutoplay = !this.isAutoplay;
+                const icon = document.getElementById('autoBtn').querySelector('span');
+                icon.innerText = this.isAutoplay ? 'pause_circle' : 'play_circle';
+                if(this.isAutoplay) this.loopAutoplay();
+                else clearTimeout(this.timer);
+            }
+
+            loopAutoplay() {
+                if(!this.isAutoplay || this.state.called.length >= 90) return;
+                this.rollDice();
+            }
+
             rollDice() {
                 if(this.isRolling || this.state.called.length >= 90) return;
-                this.initAudio(); this.isRolling = true; document.getElementById('rollBtn').disabled = true;
-                const overlay = document.getElementById('rollOverlay'); overlay.style.display = 'flex'; setTimeout(() => overlay.style.opacity = '1', 10);
-                const bigNum = document.getElementById('bigNumber'); bigNum.classList.remove('number-pop');
-                document.getElementById('rollSpinner').style.animation = 'spin 0.5s linear infinite'; document.getElementById('rollStatus').innerText = "ROLLING...";
-                const interval = setInterval(() => { bigNum.innerText = Math.floor(Math.random() * 90) + 1; this.playBeep(200 + (Math.random() * 500), 0.03); }, 60);
-                setTimeout(() => { clearInterval(interval); this.finalizeVisualRoll(overlay, bigNum); }, parseInt(this.state.settings.rollDuration));
+                this.isRolling = true;
+                AudioSys.init(); 
+                
+                const overlay = document.getElementById('rollOverlay');
+                const bigNum = document.getElementById('bigNumber');
+                
+                overlay.style.display = 'flex';
+                setTimeout(()=>overlay.style.opacity = '1', 10);
+                
+                const interval = setInterval(() => {
+                    bigNum.innerText = Math.floor(Math.random() * 90) + 1;
+                    AudioSys.playTick(); 
+                }, 60);
+
+                setTimeout(() => {
+                    clearInterval(interval);
+                    this.finalizeRoll(overlay, bigNum);
+                }, parseInt(this.state.settings.speed));
             }
-            finalizeVisualRoll(overlay, bigNum) {
-                let num; do { num = Math.floor(Math.random() * 90) + 1; } while (this.state.called.includes(num));
-                this.state.called.push(num); this.state.history.unshift(num); if(this.state.history.length > 5) this.state.history.pop(); this.saveState();
-                bigNum.innerText = num; bigNum.classList.add('number-pop'); document.getElementById('rollSpinner').style.animation = 'none'; document.getElementById('rollStatus').innerText = "WINNER!";
-                this.playBeep(800, 0.1); setTimeout(() => this.playBeep(1200, 0.3), 100);
-                const prev = document.querySelector('.cell.last-called'); if(prev) prev.classList.remove('last-called');
-                const cell = document.getElementById(`cell-${num}`); if(cell) { cell.classList.add('called'); cell.classList.add('last-called'); }
-                this.renderHistory();
-                setTimeout(() => { overlay.style.opacity = '0'; setTimeout(() => { overlay.style.display = 'none'; document.getElementById('rollBtn').disabled = false; this.isRolling = false; if(cell) { cell.scrollIntoView({behavior:"smooth", block:"center"}); cell.classList.add('animate-pop'); setTimeout(()=>cell.classList.remove('animate-pop'), 1000); } this.announce(num); }, 300); }, 2000);
+
+            finalizeRoll(overlay, bigNum) {
+                let num;
+                do { num = Math.floor(Math.random() * 90) + 1; } while (this.state.called.includes(num));
+                
+                this.state.called.push(num);
+                this.state.history.unshift(num);
+                if(this.state.history.length > 20) this.state.history.pop();
+                this.save();
+
+                bigNum.innerText = num;
+                document.getElementById('rollStatus').innerText = "NUMBER OUT!";
+                
+                AudioSys.playFinalTick(); 
+
+                setTimeout(() => {
+                    overlay.style.opacity = '0';
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        document.getElementById('rollStatus').innerText = "ROLLING";
+                        this.isRolling = false;
+                        
+                        this.renderGrid();
+                        this.renderHistory();
+                        this.announce(num);
+                        
+                        const cell = document.getElementById(`cell-${num}`);
+                        if(cell) cell.scrollIntoView({behavior: "smooth", block: "center"});
+
+                        if(this.isAutoplay) this.timer = setTimeout(() => this.loopAutoplay(), 3000);
+                    }, 300);
+                }, 1500);
             }
+
             announce(num) {
-                if(this.state.settings.ttsMode === 'off') return;
-                const phrase = this.state.customPhrases[this.state.settings.phraseGroup][num] || `${num}`;
-                const text = this.state.settings.ttsMode === 'number' ? `Number ${num}` : (this.state.settings.ttsMode === 'phrase' ? phrase : `${phrase}, Number ${num}`);
-                const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; window.speechSynthesis.speak(u);
+                if(!this.audioEnabled) return;
+                const group = this.state.settings.phraseGroup;
+                const phrases = defaultPhrases[group];
+                const phrase = phrases[num] ? phrases[num] : "";
+                const text = phrase ? `${phrase}, Number ${num}` : `Number ${num}`;
+                
+                const u = new SpeechSynthesisUtterance(text);
+                if(this.selectedVoiceURI && this.selectedVoiceURI !== 'default') {
+                    const voiceObj = this.voices.find(v => v.voiceURI === this.selectedVoiceURI);
+                    if(voiceObj) u.voice = voiceObj;
+                }
+                u.rate = 0.9;
+                window.speechSynthesis.speak(u);
             }
+
+            renderGrid() {
+                const grid = document.getElementById('grid');
+                if(!grid) return;
+                grid.innerHTML = '';
+                const last = this.state.history[0];
+                for(let i=1; i<=90; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'cell';
+                    div.id = `cell-${i}`;
+                    div.innerText = i;
+                    if(this.state.called.includes(i)) div.classList.add('called');
+                    if(i === last) div.classList.add('last-called');
+                    grid.appendChild(div);
+                }
+            }
+
             renderHistory() {
-                const c = document.getElementById('historyContainer'); c.innerHTML = '<span class="history-label">HISTORY:</span>';
-                this.state.history.forEach((num, i) => { const b = document.createElement('div'); b.className = `history-ball ${i === 0 ? 'latest' : ''}`; b.innerText = num; c.appendChild(b); });
-            }
-            renderPrizes() {
-                const l = document.getElementById('prizeList'); l.innerHTML = '';
-                this.state.prizes.forEach((p, i) => {
-                    const d = document.createElement('div'); d.className = `prize-item ${p.claimed ? 'claimed' : ''}`;
-                    d.innerHTML = `<div class="prize-row-top ${p.claimed?'strikethrough':''}"><span>${p.name}</span><span class="prize-amt">₹${p.amount}</span></div>${p.claimed ? `<span class="prize-winner">🏆 ${p.winner}</span>` : ''}<div style="display:flex; gap:5px; margin-top:5px;"><button class="btn btn-sm" onclick="game.claimPrize(${i})">${p.claimed ? 'Edit' : 'Claim'}</button><button class="btn btn-sm" onclick="game.editPrize(${i})">✏️</button><button class="btn btn-sm btn-danger" onclick="game.deletePrize(${i})">✕</button></div>`;
-                    l.appendChild(d);
+                const list = document.getElementById('historyList');
+                if(!list) return;
+                list.innerHTML = '';
+                this.state.history.forEach((n, i) => {
+                    const b = document.createElement('div');
+                    b.className = `history-ball ${i===0?'latest':''}`;
+                    b.innerText = n;
+                    list.appendChild(b);
                 });
             }
-            claimPrize(i) { const p = this.state.prizes[i]; promptCustom("Winner Name:", p.winner||"", w => { if(w!==null) { p.claimed=true; p.winner=w||"Anonymous"; this.saveState(); this.renderPrizes(); if(w) this.triggerWin(p.name, p.winner); } }); }
-            editPrize(i) { const p = this.state.prizes[i]; promptCustom("Name:", p.name, n => { if(n!==null) promptCustom("Amount:", p.amount, a => { if(a!==null) { p.name=n||p.name; p.amount=a||p.amount; this.saveState(); this.renderPrizes(); } }); }); }
-            deletePrize(i) { confirmCustom("Delete?", y => { if(y) { this.state.prizes.splice(i,1); this.saveState(); this.renderPrizes(); } }); }
-            
-            addCustomPrize() { 
-                promptCustom("Prize Name:", "", n => { 
-                    if(n) {
-                        setTimeout(() => {
-                            promptCustom("Amount:", "100", a => { 
-                                this.state.prizes.push({ id:Date.now(), name:n, amount:a||"0", claimed:false }); 
-                                this.saveState(); this.renderPrizes(); 
-                            });
-                        }, 200); 
-                    } 
-                }); 
+
+            renderPrizes() {
+                const list = document.getElementById('prizeList');
+                if(!list) return;
+                list.innerHTML = '';
+                this.state.prizes.forEach((p, i) => {
+                    const div = document.createElement('div');
+                    div.className = `prize-item ${p.claimed ? 'claimed' : ''}`;
+                    div.innerHTML = `
+                        <div class="prize-row">
+                            <span class="prize-name">${p.name}</span>
+                            <span class="prize-amt">₹${p.amount}</span>
+                        </div>
+                        ${p.winner ? `<div class="prize-winner">🏆 ${p.winner}</div>` : ''}
+                        <div class="prize-row" style="margin-top:10px; border-top:1px solid rgba(0,0,0,0.05); padding-top:8px;">
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn btn-sm btn-primary" onclick="ui.openClaimModal(${i})">${p.claimed ? 'Re-Claim' : 'Claim'}</button>
+                                <button class="btn btn-sm" onclick="ui.openEditPrizeModal(${i})">
+                                    <span class="material-symbols-rounded" style="font-size:16px">edit</span>
+                                </button>
+                            </div>
+                            <button class="btn btn-icon btn-sm btn-danger" style="padding:4px; border-radius:8px;" onclick="game.initDeletePrize(${i})">
+                                <span class="material-symbols-rounded" style="font-size:16px">delete</span>
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
             }
-            
-            showPrizesLeft() {
-                const u = this.state.prizes.filter(p => !p.claimed);
-                document.getElementById('plCount').innerText = u.length;
-                document.getElementById('plList').innerHTML = u.length ? u.map(p => `<div class="basket-list-item"><span>${p.name}</span><span style="color:var(--accent-color)">₹${p.amount}</span></div>`).join('') : '<div style="text-align:center;opacity:0.7">No prizes left!</div>';
-                document.getElementById('sharedBackdrop').style.display = 'block'; setTimeout(() => document.getElementById('sharedBackdrop').style.opacity = '1', 10); document.getElementById('prizesLeftBanner').classList.add('active');
+
+            setTheme(t) {
+                // Ensure we don't remove the host-mode class when switching themes
+                document.body.className = `host-mode ${t}`;
+                this.state.settings.theme = t;
+                this.save();
             }
-            setTheme(t) { document.body.className = t; this.state.settings.theme = t; this.saveState(); }
+
+            setRollOpacity(v) { document.documentElement.style.setProperty('--roll-opacity', v); }
+            setPhraseGroup(g) { this.state.settings.phraseGroup = g; this.save(); }
             updateSettings() {
-                this.state.settings.ttsMode = document.getElementById('ttsMode').value;
-                this.state.settings.phraseGroup = document.getElementById('phraseGroup').value;
-                this.state.settings.rollDuration = document.getElementById('rollDuration').value;
-                this.state.settings.rollOpacity = document.getElementById('rollOpacity').value;
-                this.applyOpacity(); this.saveState();
+                this.state.settings.speed = document.getElementById('speedRange').value;
+                this.state.settings.rollOpacity = document.getElementById('opacityRange').value;
+                this.setRollOpacity(this.state.settings.rollOpacity);
+                this.save();
             }
-            applyOpacity() { document.documentElement.style.setProperty('--roll-opacity', this.state.settings.rollOpacity / 100); }
-            triggerWin(p, w) { document.getElementById('wbPrize').innerText = p; document.getElementById('wbName').innerText = w; document.getElementById('sharedBackdrop').style.display = 'block'; setTimeout(()=>document.getElementById('sharedBackdrop').style.opacity = '1', 10); document.getElementById('winnerBanner').classList.add('active'); this.playFanfare(); startConfetti(); }
-            initAudio() { if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if(this.audioCtx.state === 'suspended') this.audioCtx.resume(); }
-            playBeep(f, d) { if(!this.audioCtx) return; const o=this.audioCtx.createOscillator(), g=this.audioCtx.createGain(); o.connect(g); g.connect(this.audioCtx.destination); o.frequency.value=f; g.gain.setValueAtTime(0.05, this.audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime+d); o.start(); o.stop(this.audioCtx.currentTime+d); }
-            playFanfare() { if(!this.audioCtx) return; [523,659,783,1046,783,1046].forEach((f,i)=>{ const o=this.audioCtx.createOscillator(),g=this.audioCtx.createGain(); o.type='sawtooth'; o.connect(g); g.connect(this.audioCtx.destination); o.frequency.value=f; const t=this.audioCtx.currentTime+(i*0.15); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.1,t+0.05); g.gain.exponentialRampToValueAtTime(0.001,t+0.4); o.start(t); o.stop(t+0.4); }); }
-        }
 
-        const game = new TambolaGame();
-
-        // --- GLOBAL FUNCTIONS ---
-        function askConfirmNewGame() { confirmCustom("Reset everything?", y => { if(y) { localStorage.removeItem('tambola_state_v4'); location.reload(); } }); }
-        function askAddPrize() { game.addCustomPrize(); }
-        function openSettings() { document.getElementById('settingsModal').style.display = 'block'; }
-        function openCredits() { 
-            document.getElementById('sharedBackdrop').style.display = 'block'; 
-            setTimeout(() => document.getElementById('sharedBackdrop').style.opacity = '1', 10);
-            document.getElementById('creditsBanner').classList.add('active'); 
-        }
-        function openGuide() { 
-            document.getElementById('guideModal').style.display = 'block'; 
-            highlightPattern('Early 5'); 
-        }
-        function closeModal(id) { 
-            document.getElementById(id).style.display = 'none'; 
-            if(id === 'guideModal') closePopOut();
-        }
-        function closePopup() { document.getElementById('sharedBackdrop').style.opacity = '0'; document.querySelectorAll('.popup-banner').forEach(el => el.classList.remove('active')); setTimeout(() => { document.getElementById('sharedBackdrop').style.display = 'none'; stopConfetti(); }, 500); }
-        function closePopOut() { const c = document.getElementById('dtContainer'); c.classList.remove('pop-out'); document.getElementById('sharedBackdrop').style.opacity = '0'; setTimeout(() => { document.getElementById('sharedBackdrop').style.display = 'none'; }, 300); }
-        function updateBubble(r) { const v=r.value, min=r.min, max=r.max, n=Number(((v-min)*100)/(max-min)); document.getElementById('durationBubble').innerHTML=(v/1000).toFixed(1)+'s'; document.getElementById('durationBubble').style.left=`calc(${n}% + (${8-n*0.15}px))`; }
-        function updateOpacityBubble(r) { const v=r.value, min=r.min, max=r.max, n=Number(((v-min)*100)/(max-min)); document.getElementById('opacityBubble').innerHTML=v+'%'; document.getElementById('opacityBubble').style.left=`calc(${n}% + (${8-n*0.15}px))`; }
-
-        /* Guide Logic */
-        function highlightPattern(type) {
-            const ticket = document.getElementById('dummyTicket'); const desc = document.getElementById('prizeDesc'); ticket.innerHTML = '';
-            // Generate valid ticket
-            let gridData = Array(3).fill(null).map(()=>Array(9).fill(null));
-            const structure = [[1,0,1,0,1,0,1,1,0], [0,1,0,1,1,1,0,0,1], [1,1,1,0,0,0,1,0,1]];
-            for(let c=0; c<9; c++) {
-                let min = (c*10)+1; if(c===0) min=1; if(c===8) min=80; const max = (c+1)*10;
-                let colNums = []; let count = 0; for(let r=0; r<3; r++) if(structure[r][c]) count++;
-                while(colNums.length < count) { let v = Math.floor(Math.random()*(max-min+1))+min; if(!colNums.includes(v)) colNums.push(v); }
-                colNums.sort((a,b)=>a-b);
-                let idx = 0; for(let r=0; r<3; r++) if(structure[r][c]) gridData[r][c] = colNums[idx++];
+            confirmReset() {
+                if(confirm("Start a new game?")) {
+                    this.state.called = [];
+                    this.state.history = [];
+                    this.state.prizes.forEach(p => { p.claimed = false; p.winner = null; });
+                    this.save();
+                    this.renderGrid();
+                    this.renderHistory();
+                    this.renderPrizes();
+                }
             }
-            // Render
-            for(let r=0; r<3; r++) { for(let c=0; c<9; c++) { const div = document.createElement('div'); const val = gridData[r][c]; div.className = val ? 'dt-cell' : 'dt-cell empty'; div.dataset.row = r; div.dataset.col = c; if(val) { div.innerText = val; div.dataset.value = val; } ticket.appendChild(div); } }
 
-            const validCells = Array.from(document.querySelectorAll('.dt-cell:not(.empty)'));
-            const rows = [[], [], []]; validCells.forEach(c => rows[c.dataset.row].push(c));
-            // Correct Sort for corners by visual column position
-            rows.forEach(r => r.sort((a,b) => parseInt(a.dataset.col) - parseInt(b.dataset.col)));
-
-            const container = document.getElementById('dtContainer'); container.classList.add('pop-out');
-            document.getElementById('sharedBackdrop').style.display = 'block'; setTimeout(() => document.getElementById('sharedBackdrop').style.opacity = '1', 10);
-            document.querySelectorAll('.guide-item').forEach(el => el.classList.remove('active')); event.target.classList.add('active');
-            desc.innerText = explanations[type] || "Pattern";
-            ticket.classList.remove('enlarge'); void ticket.offsetWidth; ticket.classList.add('enlarge');
-
-            // Normalized type string check
-            if(type === 'Early 5') for(let i=0; i<5; i++) validCells[i].classList.add('pulsing');
-            else if(type === 'Top Line') rows[0].forEach(c => c.classList.add('pulsing'));
-            else if(type === 'Middle Line') rows[1].forEach(c => c.classList.add('pulsing'));
-            else if(type === 'Bottom Line') rows[2].forEach(c => c.classList.add('pulsing'));
-            else if(type === 'Corners') { if(rows[0].length) { rows[0][0].classList.add('pulsing'); rows[0][rows[0].length-1].classList.add('pulsing'); } if(rows[2].length) { rows[2][0].classList.add('pulsing'); rows[2][rows[2].length-1].classList.add('pulsing'); } }
-            else if(type === 'Full House') validCells.forEach(c => c.classList.add('pulsing'));
-            else if(type === 'Star') { if(rows[0].length) { rows[0][0].classList.add('pulsing'); rows[0][rows[0].length-1].classList.add('pulsing'); } if(rows[2].length) { rows[2][0].classList.add('pulsing'); rows[2][rows[2].length-1].classList.add('pulsing'); } if(rows[1].length>=3) rows[1][2].classList.add('pulsing'); }
-            else if(type === 'Pyramid') { if(rows[0].length>=3) rows[0][2].classList.add('pulsing'); if(rows[1].length>=4) { rows[1][1].classList.add('pulsing'); rows[1][3].classList.add('pulsing'); } if(rows[2].length>=5) { rows[2][0].classList.add('pulsing'); rows[2][2].classList.add('pulsing'); rows[2][4].classList.add('pulsing'); } }
-            else if(type === 'Bamboo') { rows[0][2].classList.add('pulsing'); rows[1][2].classList.add('pulsing'); rows[2][2].classList.add('pulsing'); }
-            else if(type === "Kings Corner" || type === "King's Corner") { 
-                if(rows[0].length > 0) rows[0][rows[0].length-1].classList.add('pulsing'); 
-                if(rows[1].length > 0) rows[1][rows[1].length-1].classList.add('pulsing'); 
-                if(rows[2].length > 0) rows[2][rows[2].length-1].classList.add('pulsing'); 
+            initDeletePrize(i) {
+                this.activeDeleteId = i;
+                ui.openModal('deleteConfirmModal');
             }
-            else if(type === "Queens Corner" || type === "Queen's Corner") { 
-                if(rows[0].length > 0) rows[0][0].classList.add('pulsing'); 
-                if(rows[1].length > 0) rows[1][0].classList.add('pulsing'); 
-                if(rows[2].length > 0) rows[2][0].classList.add('pulsing'); 
-            }
-            else if(type === 'Jawaani') validCells.forEach(c => { if(parseInt(c.dataset.value) <= 49) c.classList.add('pulsing'); });
-            else if(type === 'Budhapa') validCells.forEach(c => { if(parseInt(c.dataset.value) >= 50) c.classList.add('pulsing'); });
-            else if(type === 'Temperature') { let min=100, max=0, minC=null, maxC=null; validCells.forEach(c => { const v=parseInt(c.dataset.value); if(v<min){min=v; minC=c;} if(v>max){max=v; maxC=c;} }); if(minC) minC.classList.add('pulsing'); if(maxC) maxC.classList.add('pulsing'); }
-            else if(type === 'Breakfast') validCells.forEach(c => { if(c.dataset.col < 3) c.classList.add('pulsing'); });
-            else if(type === 'Lunch') validCells.forEach(c => { if(c.dataset.col >= 3 && c.dataset.col < 6) c.classList.add('pulsing'); });
-            else if(type === 'Dinner') validCells.forEach(c => { if(c.dataset.col >= 6) c.classList.add('pulsing'); });
-        }
 
-        /* Modal System */
-        let modalCallback = null;
-        function promptCustom(title, defaultVal, callback) {
-            document.getElementById('inputTitle').innerText = title; const field = document.getElementById('inputField');
-            field.value = defaultVal || ""; field.style.display = 'block'; modalCallback = callback;
-            document.getElementById('inputModalContainer').style.display = 'flex'; field.focus();
-        }
-        function confirmCustom(title, callback) {
-            document.getElementById('inputTitle').innerText = title; document.getElementById('inputField').style.display = 'none';
-            modalCallback = callback; document.getElementById('inputModalContainer').style.display = 'flex';
-        }
-        function closeInputModal(isOk) {
-            const cb = modalCallback; modalCallback = null; // Copy then clear to prevent race
-            document.getElementById('inputModalContainer').style.display = 'none';
-            if(cb) {
-                if(document.getElementById('inputField').style.display === 'none') { cb(isOk); } 
-                else { const val = document.getElementById('inputField').value; cb(isOk ? val : null); }
+            confirmDeletePrize() {
+                if(this.activeDeleteId !== null) {
+                    this.state.prizes.splice(this.activeDeleteId, 1);
+                    this.save();
+                    this.renderPrizes();
+                    ui.closeModal('deleteConfirmModal');
+                    this.activeDeleteId = null;
+                }
+            }
+
+            submitAddPrize() {
+                const name = document.getElementById('addPrizeName').value;
+                const amt = document.getElementById('addPrizeAmount').value;
+                if(name && amt) {
+                    this.state.prizes.push({ id: Date.now(), name, amount: amt, claimed: false });
+                    this.save();
+                    this.renderPrizes();
+                    ui.closeModal('addPrizeModal');
+                }
+            }
+
+            submitClaim() {
+                const name = document.getElementById('claimWinnerName').value;
+                if(this.activePrizeId !== null && name) {
+                    const p = this.state.prizes[this.activePrizeId];
+                    p.claimed = true;
+                    p.winner = name;
+                    this.save();
+                    this.renderPrizes();
+                    ui.closeModal('claimModal');
+                    ui.showWinner(p.name, name);
+                    AudioSys.playTrumpet(); 
+                }
+            }
+
+            submitEditPrize() {
+                const name = document.getElementById('editPrizeName').value;
+                const amt = document.getElementById('editPrizeAmount').value;
+                if(this.activePrizeId !== null && name && amt) {
+                    const p = this.state.prizes[this.activePrizeId];
+                    p.name = name;
+                    p.amount = amt;
+                    this.save();
+                    this.renderPrizes();
+                    ui.closeModal('editPrizeModal');
+                }
             }
         }
 
-        /* Phrase Editor */
-        function openPhraseEditor() { closeModal('settingsModal'); document.getElementById('phraseEditorModal').style.display = 'block'; renderPhraseEditor(); }
-        function renderPhraseEditor() {
-            const cat = document.getElementById('editCategorySelect').value; const container = document.getElementById('phraseEditorList'); container.innerHTML = '';
-            for(let i=1; i<=90; i++) { const val = game.state.customPhrases[cat][i] || ""; const row = document.createElement('div'); row.className = 'phrase-edit-item'; row.innerHTML = `<span class="phrase-num">${i}</span><input type="text" value="${val}" id="p_in_${i}">`; container.appendChild(row); }
-        }
-        function savePhrases() { const cat = document.getElementById('editCategorySelect').value; for(let i=1; i<=90; i++) { game.state.customPhrases[cat][i] = document.getElementById(`p_in_${i}`).value; } game.saveState(); alert("Phrases Saved!"); closeModal('phraseEditorModal'); }
-        function resetPhrases() { confirmCustom("Reset to defaults?", y => { if(y) { const cat = document.getElementById('editCategorySelect').value; game.state.customPhrases[cat] = [...defaultPhrases[cat]]; game.saveState(); renderPhraseEditor(); } }); }
+        let game;
+        const ui = {
+            backdrop: document.getElementById('backdrop'),
+            currentGuidePattern: 'Early 5',
+            dummyGridData: [],
 
-        /* Confetti */
+            openModal: function(id) {
+                if(!this.backdrop) this.backdrop = document.getElementById('backdrop');
+                this.backdrop.style.display = 'block';
+                setTimeout(()=>this.backdrop.style.opacity='1', 10);
+                const m = document.getElementById(id);
+                m.style.display = 'flex';
+                setTimeout(()=>m.classList.add('open'), 10);
+            },
+            closeModal: function(id) {
+                const m = document.getElementById(id);
+                m.classList.remove('open');
+                setTimeout(()=>{
+                    m.style.display = 'none';
+                    if(!document.querySelector('.banner.active') && !document.querySelector('.modal.open')) this.closeOverlays();
+                }, 300);
+            },
+            openStatsModal: function() {
+                const total = game.state.prizes.length;
+                const claimed = game.state.prizes.filter(p => p.claimed);
+                const claimedCount = claimed.length;
+                const remaining = game.state.prizes.filter(p => !p.claimed);
+                const remainingCount = remaining.length;
+                const pct = total === 0 ? 0 : (claimedCount / total) * 100;
+
+                document.getElementById('statTotal').innerText = total;
+                document.getElementById('statClaimed').innerText = claimedCount;
+                document.getElementById('statRemaining').innerText = remainingCount;
+                document.getElementById('statProgress').style.width = `${pct}%`;
+
+                const list = document.getElementById('statList');
+                list.innerHTML = '';
+                if(remainingCount === 0) {
+                     list.innerHTML = '<div style="opacity:0.6; text-align:center; padding:10px;">All prizes claimed!</div>';
+                } else {
+                    remaining.forEach(p => {
+                        const item = document.createElement('div');
+                        item.className = 'stat-item';
+                        item.innerHTML = `<span>${p.name}</span><span class="stat-item-amt">₹${p.amount}</span>`;
+                        list.appendChild(item);
+                    });
+                }
+                this.openModal('statsModal');
+            },
+            openClaimModal: function(idx) {
+                game.activePrizeId = idx;
+                const p = game.state.prizes[idx];
+                document.getElementById('claimPrizeName').value = p.name;
+                document.getElementById('claimWinnerName').value = p.winner || "";
+                this.openModal('claimModal');
+                document.getElementById('claimWinnerName').focus();
+            },
+            openEditPrizeModal: function(idx) {
+                game.activePrizeId = idx;
+                const p = game.state.prizes[idx];
+                document.getElementById('editPrizeName').value = p.name;
+                document.getElementById('editPrizeAmount').value = p.amount;
+                this.openModal('editPrizeModal');
+            },
+            showWinner: function(prize, name) {
+                document.getElementById('wbPrize').innerText = prize;
+                document.getElementById('wbName').innerText = name;
+                this.backdrop.style.display = 'block';
+                setTimeout(()=>this.backdrop.style.opacity='1', 10);
+                document.getElementById('winnerBanner').classList.add('active');
+                startConfetti();
+            },
+            openCredits: function() {
+                this.backdrop.style.display = 'block';
+                setTimeout(()=>this.backdrop.style.opacity='1', 10);
+                document.getElementById('creditsBanner').classList.add('active');
+            },
+            openGuide: function() {
+                const list = document.getElementById('guideList');
+                list.innerHTML = '';
+                Object.keys(guidePatterns).forEach(key => {
+                    const div = document.createElement('div');
+                    div.className = 'guide-item';
+                    div.innerText = key;
+                    div.onclick = () => this.showGuidePattern(key, div);
+                    list.appendChild(div);
+                });
+                this.randomiseDummyTicket();
+                this.openModal('guideModal');
+            },
+            randomiseDummyTicket: function() {
+                let grid = Array(3).fill().map(() => Array(9).fill(0));
+                let validLayout = false;
+                while(!validLayout) {
+                    grid = Array(3).fill().map(() => Array(9).fill(0));
+                    for(let r=0; r<3; r++) {
+                        let cols = [0,1,2,3,4,5,6,7,8].sort(()=>0.5-Math.random()).slice(0,5);
+                        cols.forEach(c => grid[r][c] = 1);
+                    }
+                    let colCounts = Array(9).fill(0);
+                    for(let r=0; r<3; r++) {
+                        for(let c=0; c<9; c++) {
+                            if(grid[r][c]) colCounts[c]++;
+                        }
+                    }
+                    if(colCounts.every(c => c > 0)) validLayout = true;
+                }
+                this.dummyGridData = Array(3).fill().map(() => Array(9).fill(0));
+                for(let c=0; c<9; c++) {
+                    let count = 0;
+                    let rowsInCol = [];
+                    for(let r=0; r<3; r++) {
+                        if(grid[r][c]) { count++; rowsInCol.push(r); }
+                    }
+                    let start = c === 0 ? 1 : c * 10;
+                    let end = c === 8 ? 90 : (c * 10) + 9;
+                    let nums = [];
+                    while(nums.length < count) {
+                        let n = Math.floor(Math.random() * (end - start + 1)) + start;
+                        if(!nums.includes(n)) nums.push(n);
+                    }
+                    nums.sort((a,b) => a-b);
+                    rowsInCol.forEach((r, i) => {
+                        this.dummyGridData[r][c] = nums[i];
+                    });
+                }
+                this.showGuidePattern(this.currentGuidePattern, document.querySelector('.guide-item.active'));
+            },
+            showGuidePattern: function(type, el) {
+                this.currentGuidePattern = type;
+                document.querySelectorAll('.guide-item').forEach(d => d.classList.remove('active'));
+                if(el) el.classList.add('active');
+                else {
+                    const items = document.querySelectorAll('.guide-item');
+                    for(let item of items) {
+                        if(item.innerText === type) { item.classList.add('active'); break; }
+                    }
+                }
+
+                document.getElementById('guideTitleDesc').innerText = type;
+                document.getElementById('guideDesc').innerText = guidePatterns[type];
+                
+                const ticket = document.getElementById('dummyTicket');
+                ticket.innerHTML = '';
+                
+                let cells = [];
+                for(let r=0; r<3; r++) {
+                    for(let c=0; c<9; c++) {
+                        const d = document.createElement('div');
+                        const val = this.dummyGridData[r][c];
+                        d.className = val !== 0 ? 'dt-cell' : 'dt-cell empty';
+                        d.dataset.r = r; d.dataset.c = c;
+                        if(val !== 0) {
+                            d.innerText = val;
+                            d.dataset.val = val;
+                            cells.push(d);
+                        }
+                        ticket.appendChild(d);
+                    }
+                }
+
+                const rows = [[],[],[]];
+                cells.forEach(cell => rows[cell.dataset.r].push(cell));
+
+                // --- Updated Highlighting Logic ---
+                if(type === 'Early 5') {
+                    for(let i=0; i<Math.min(5, cells.length); i++) cells[i].classList.add('pulsing');
+                }
+                if(type === 'Top Line') rows[0].forEach(c => c.classList.add('pulsing'));
+                if(type === 'Middle Line') rows[1].forEach(c => c.classList.add('pulsing'));
+                if(type === 'Bottom Line') rows[2].forEach(c => c.classList.add('pulsing'));
+                if(type === 'Full House') cells.forEach(c => c.classList.add('pulsing'));
+                
+                if(type === 'Corners') {
+                    if(rows[0].length > 0) { rows[0][0].classList.add('pulsing'); rows[0][rows[0].length-1].classList.add('pulsing'); }
+                    if(rows[2].length > 0) { rows[2][0].classList.add('pulsing'); rows[2][rows[2].length-1].classList.add('pulsing'); }
+                }
+                
+                if(type === 'Star') {
+                    if(rows[0].length > 0) { rows[0][0].classList.add('pulsing'); rows[0][rows[0].length-1].classList.add('pulsing'); }
+                    if(rows[2].length > 0) { rows[2][0].classList.add('pulsing'); rows[2][rows[2].length-1].classList.add('pulsing'); }
+                    if(rows[1].length > 0) {
+                        const midIdx = Math.floor(rows[1].length / 2);
+                        rows[1][midIdx].classList.add('pulsing');
+                    }
+                }
+                
+                if(type === 'Pyramid') {
+                     // Top Row Middle
+                     if(rows[0].length > 0) rows[0][Math.floor(rows[0].length/2)].classList.add('pulsing');
+                     // Middle Row 2nd & 4th (Indices 1 & 3 if length >= 4)
+                     // Logic: Pyramid is usually specifically about position 3 in top, 2&4 in middle, 1&3&5 in bottom
+                     // Given standard 5 numbers per row:
+                     if(rows[1].length >= 4) { 
+                         rows[1][1].classList.add('pulsing'); 
+                         rows[1][3].classList.add('pulsing'); 
+                     } else if (rows[1].length >= 2) {
+                         // Fallback for random generation edge cases
+                         rows[1][0].classList.add('pulsing'); 
+                         rows[1][rows[1].length-1].classList.add('pulsing');
+                     }
+                     // Bottom Row 1st, 3rd, 5th
+                     if(rows[2].length >= 5) {
+                         rows[2][0].classList.add('pulsing');
+                         rows[2][2].classList.add('pulsing');
+                         rows[2][4].classList.add('pulsing');
+                     } else if (rows[2].length >= 3) {
+                         rows[2][0].classList.add('pulsing'); 
+                         rows[2][Math.floor(rows[2].length/2)].classList.add('pulsing'); 
+                         rows[2][rows[2].length-1].classList.add('pulsing'); 
+                     }
+                }
+                
+                if(type === 'Breakfast') cells.filter(c => c.dataset.c < 3).forEach(c => c.classList.add('pulsing'));
+                if(type === 'Lunch') cells.filter(c => c.dataset.c >= 3 && c.dataset.c < 6).forEach(c => c.classList.add('pulsing'));
+                if(type === 'Dinner') cells.filter(c => c.dataset.c >= 6).forEach(c => c.classList.add('pulsing'));
+                
+                if(type === 'Temperature') { 
+                    let minVal = 100, maxVal = 0;
+                    cells.forEach(c => {
+                        const v = parseInt(c.dataset.val);
+                        if(v < minVal) minVal = v;
+                        if(v > maxVal) maxVal = v;
+                    });
+                    cells.forEach(c => {
+                        const v = parseInt(c.dataset.val);
+                        if(v === minVal || v === maxVal) c.classList.add('pulsing');
+                    });
+                }
+                
+                if(type === 'Bamboo') { 
+                    rows.forEach(row => {
+                        if(row.length > 0) row[Math.floor(row.length/2)].classList.add('pulsing');
+                    });
+                }
+                
+                if(type === "King's Corner") [0,1,2].forEach(r => { if(rows[r].length>0) rows[r][rows[r].length-1].classList.add('pulsing'); });
+                if(type === "Queen's Corner") [0,1,2].forEach(r => { if(rows[r].length>0) rows[r][0].classList.add('pulsing'); });
+                
+                // Fixed Jawaani (1-49) and Budhapa (50-90) logic
+                if(type === 'Jawaani') cells.forEach(c => { if(parseInt(c.dataset.val) <= 49) c.classList.add('pulsing'); });
+                if(type === 'Budhapa') cells.forEach(c => { if(parseInt(c.dataset.val) >= 50) c.classList.add('pulsing'); });
+            },
+            closeOverlays: function() {
+                if(this.backdrop) this.backdrop.style.opacity = '0';
+                document.querySelectorAll('.banner').forEach(b => b.classList.remove('active'));
+                stopConfetti();
+                setTimeout(()=>{ if(this.backdrop) this.backdrop.style.display='none'}, 300);
+            }
+        };
+
+        function startHostGame() {
+            // Lazy init to prevent auto-start in Player mode
+            if(!game) game = new TambolaGame();
+        }
+
+        /** Confetti (Shared) **/
         let confettiActive = false;
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
         function startConfetti() { confettiActive = true; loopConfetti(); }
-        function stopConfetti() { confettiActive = false; }
-        const canvas = document.getElementById('confetti'); const ctx = canvas.getContext('2d'); let particles = [];
+        function stopConfetti() { confettiActive = false; particles = []; ctx.clearRect(0,0,canvas.width,canvas.height); }
+
         function loopConfetti() {
             if (!confettiActive && particles.length === 0) return;
-            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-            if (confettiActive && particles.length < 150) particles.push({ x: Math.random() * canvas.width, y: -10, w: Math.random() * 10 + 5, h: Math.random() * 10 + 5, dx: Math.random() * 4 - 2, dy: Math.random() * 5 + 2, color: `hsl(${Math.random()*360}, 100%, 50%)`, tilt: Math.random() * 10, tiltAngle: 0, tiltAngleInc: Math.random() * 0.07 + 0.05 });
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if (confettiActive && particles.length < 150) {
+                particles.push({
+                    x: Math.random() * canvas.width, y: -10,
+                    w: Math.random() * 10 + 5, h: Math.random() * 10 + 5,
+                    dx: Math.random() * 4 - 2, dy: Math.random() * 5 + 2,
+                    color: `hsl(${Math.random()*360}, 100%, 50%)`
+                });
+            }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach((p, i) => { p.tiltAngle += p.tiltAngleInc; p.y += p.dy; p.x += Math.sin(p.tiltAngle) * 2; p.tilt = Math.sin(p.tiltAngle) * 15; ctx.beginPath(); ctx.lineWidth = p.w; ctx.strokeStyle = p.color; ctx.moveTo(p.x + p.tilt + p.w / 2, p.y); ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.h); ctx.stroke(); if (p.y > canvas.height) particles.splice(i, 1); });
+            particles.forEach((p, i) => {
+                p.y += p.dy; p.x += p.dx;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                if (p.y > canvas.height) particles.splice(i, 1);
+            });
             requestAnimationFrame(loopConfetti);
         }
+    </script>
+
+    <!-- --- PLAYER GAME LOGIC (File 2) --- -->
+    <script type="text/babel" data-presets="react,typescript">
+      const { useState, useEffect, useRef } = React;
+
+      // --- TYPES & CONSTANTS ---
+      type Theme = 'light' | 'dark' | 'cream' | 'neon' | 'midnight' | 'forest' | 'sunset' | 'ocean' | 'candy' | 'retro';
+      type TicketStyle = 'modern' | 'classic' | 'organic' | 'pixel' | 'minimal' | 'brutal' | 'glass' | 'sketch';
+      type MarkerType = 'default' | 'circle' | 'cross' | 'check' | 'square' | 'highlighter';
+
+      interface GameConfig {
+        playerName: string;
+        gameTitle: string;
+        ticketCount: number;
+        theme: Theme;
+        ticketStyle: TicketStyle;
+        activePrizes: string[];
+      }
+
+      type TicketMatrix = number[][]; 
+
+      interface PrizeDefinition {
+        id: string;
+        name: string;
+        description: string;
+      }
+
+      const PRIZE_DATA: PrizeDefinition[] = [
+        { id: "Early 5", name: "Early 5", description: "Win by marking any 5 numbers first." },
+        { id: "Top Line", name: "Top Line", description: "Win by marking all numbers in the top row." },
+        { id: "Middle Line", name: "Middle Line", description: "Win by marking all numbers in the middle row." },
+        { id: "Bottom Line", name: "Bottom Line", description: "Win by marking all numbers in the bottom row." },
+        { id: "Full House", name: "Full House", description: "Win by marking every single number on the ticket." },
+        { id: "4 Corners", name: "4 Corners", description: "Mark the 1st and last numbers of the top and bottom rows." },
+        { id: "Temperature", name: "Temperature", description: "Mark the Smallest and the Largest number on the ticket." },
+        { id: "Breakfast", name: "Breakfast", description: "Win by marking all numbers in columns 1, 2, and 3." },
+        { id: "Lunch", name: "Lunch", description: "Win by marking all numbers in columns 4, 5, and 6." },
+        { id: "Dinner", name: "Dinner", description: "Win by marking all numbers in columns 7, 8, and 9." },
+        { id: "Jawaani", name: "Jawaani", description: "Mark all numbers between 1-49." },
+        { id: "Budhapa", name: "Budhapa", description: "Mark all numbers between 50-90." },
+        { id: "Queen's Corner", name: "Queen's Corner", description: "Mark the leftmost number of every row." },
+        { id: "King's Corner", name: "King's Corner", description: "Mark the rightmost number of every row." },
+        { id: "Bamboo", name: "Bamboo", description: "Mark the middle number (exact center) of every row." },
+        { id: "Pyramid", name: "Pyramid", description: "Top Mid, Mid Row 2&4, Bot Row 1,3,5." },
+        { id: "Star", name: "Star", description: "Mark the Center number plus the 4 Corner numbers." }
+      ];
+
+      const DEFAULT_PRIZES = ["Early 5", "Top Line", "Middle Line", "Bottom Line", "Full House"];
+
+      // --- SERVICES ---
+      const generateTicket = (): TicketMatrix => {
+        const cols: [number, number][] = [
+          [1, 9], [10, 19], [20, 29], [30, 39], [40, 49],
+          [50, 59], [60, 69], [70, 79], [80, 90]
+        ];
+
+        let ticket: number[][] = Array(3).fill(null).map(() => Array(9).fill(0));
+        const rowCounts = [0, 0, 0];
+        const colCounts = Array(9).fill(0);
+        
+        const rand = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+        // 1. Assign one number to each column
+        for(let c=0; c<9; c++) {
+           let r;
+           do { r = Math.floor(Math.random() * 3); } while (rowCounts[r] >= 5);
+           ticket[r][c] = rand(cols[c][0], cols[c][1]);
+           rowCounts[r]++;
+           colCounts[c]++;
+        }
+
+        // 2. Assign remaining 6 numbers
+        let numbersToPlace = 6;
+        while (numbersToPlace > 0) {
+          let c = Math.floor(Math.random() * 9);
+          if (colCounts[c] >= 2) continue; 
+
+          let availableRows = [];
+          for (let r = 0; r < 3; r++) {
+            if (ticket[r][c] === 0 && rowCounts[r] < 5) {
+              availableRows.push(r);
+            }
+          }
+
+          if (availableRows.length > 0) {
+            let r = availableRows[Math.floor(Math.random() * availableRows.length)];
+            let num = rand(cols[c][0], cols[c][1]);
+            
+            const existingInCol = [ticket[0][c], ticket[1][c], ticket[2][c]];
+            if (!existingInCol.includes(num)) {
+              ticket[r][c] = num;
+              rowCounts[r]++;
+              colCounts[c]++;
+              numbersToPlace--;
+            }
+          }
+        }
+
+        // 3. Sort columns
+        for (let c = 0; c < 9; c++) {
+          let nums = [];
+          for (let r = 0; r < 3; r++) {
+            if (ticket[r][c] !== 0) nums.push(ticket[r][c]);
+          }
+          nums.sort((a, b) => a - b);
+          
+          let idx = 0;
+          for (let r = 0; r < 3; r++) {
+            if (ticket[r][c] !== 0) {
+              ticket[r][c] = nums[idx++];
+            }
+          }
+        }
+
+        return ticket;
+      };
+
+      const generateTickets = (count: number): TicketMatrix[] => {
+        return Array.from({ length: count }, () => generateTicket());
+      };
+
+      const Toast: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => {
+        useEffect(() => {
+          const timer = setTimeout(onClose, 3000);
+          return () => clearTimeout(timer);
+        }, [onClose]);
+
+        return (
+          <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-[100] animate-[slideUpFade_0.3s_ease-out]">
+            <div className="bg-red-500 text-white px-6 py-3 rounded-full shadow-lg font-bold text-sm flex items-center gap-2">
+              <span>{message}</span>
+            </div>
+          </div>
+        );
+      };
+
+      const Confetti: React.FC = () => {
+        const canvasRef = useRef(null);
+        useEffect(() => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          let animationFrameId: number;
+          const resize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+          };
+          window.addEventListener('resize', resize);
+          resize();
+          const emojis = ['🎉', '✨', '🏆', '💫', '💎', '🦄', '🔥'];
+          const colors = ['#FF2D55', '#007AFF', '#FFCC00', '#4CD964', '#5856D6'];
+          const particles: any[] = [];
+          for(let i=0; i<60; i++) {
+            particles.push({
+              x: canvas.width/2,
+              y: canvas.height/2,
+              vx: (Math.random()-0.5) * 25,
+              vy: (Math.random()-0.5) * 25,
+              txt: emojis[Math.floor(Math.random() * emojis.length)],
+              age: 0,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+          const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let alive = false;
+            for (let i = 0; i < particles.length; i++) {
+              const p = particles[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.8; 
+              p.vx *= 0.95; 
+              p.age++;
+              if (p.age < 80) {
+                ctx.font = `${Math.max(10, 30 - p.age * 0.3)}px serif`;
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = Math.max(0, 1 - p.age/80);
+                ctx.fillText(p.txt, p.x, p.y);
+                ctx.globalAlpha = 1;
+                alive = true;
+              }
+            }
+            if (alive) {
+              animationFrameId = requestAnimationFrame(animate);
+            } else {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+          };
+          animate();
+          return () => {
+            window.removeEventListener('resize', resize);
+            cancelAnimationFrame(animationFrameId);
+          };
+        }, []);
+        return <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full pointer-events-none z-[100]" />;
+      };
+
+      const Ticket: React.FC<any> = ({ id, data, gameTitle, playerName, markedCells, onToggleCell, accentColor, scale = 1, creationTime, style = 'modern', markerType = 'default' }) => {
+        const getStyleClasses = () => {
+          switch (style) {
+            case 'classic': return { wrapper: 'font-serif', card: 'rounded-none border-4 border-double border-[var(--text-primary)] bg-[#fffdf5] text-black', header: 'border-b-2 border-black bg-transparent text-black', grid: 'gap-0 border-2 border-black bg-black', cell: 'bg-white hover:bg-gray-50 text-black' };
+            case 'pixel': return { wrapper: 'font-[VT323] tracking-widest', card: 'rounded-none border-4 border-[var(--text-primary)] bg-[var(--bg-card)] text-[var(--text-primary)]', header: 'border-b-4 border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-card)]', grid: 'gap-1 bg-[var(--text-primary)] border-none', cell: 'bg-[var(--bg-card)] hover:bg-[var(--bg-app)] text-[var(--text-primary)]' };
+            case 'brutal': return { wrapper: 'font-[Space_Mono]', card: 'rounded-none border-4 border-black bg-[var(--bg-card)] text-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]', header: 'border-b-4 border-black bg-[var(--accent)] text-white', grid: 'gap-1 bg-black border-none', cell: 'bg-[var(--bg-card)] hover:bg-[var(--bg-app)] text-black font-bold' };
+            case 'glass': return { wrapper: 'font-sans', card: 'rounded-2xl border-2 border-[var(--text-primary)]/20 bg-gradient-to-br from-[var(--bg-card)]/80 to-[var(--bg-card)]/30 backdrop-blur-xl shadow-2xl text-[var(--text-primary)]', header: 'border-b border-[var(--text-primary)]/10 bg-[var(--text-primary)]/5', grid: 'gap-px bg-[var(--text-primary)]/10 border-y border-[var(--text-primary)]/10', cell: 'bg-[var(--bg-card)]/20 hover:bg-[var(--text-primary)]/10 backdrop-blur-sm' };
+            case 'sketch': return { wrapper: 'font-[Architects_Daughter]', card: 'bg-[var(--bg-card)] text-[var(--text-primary)]', header: 'border-b-2 border-[var(--text-primary)] border-dashed bg-transparent', grid: 'gap-0 bg-transparent', cell: 'bg-transparent hover:bg-[var(--bg-app)] border border-[var(--text-primary)] text-[var(--text-primary)]' };
+            case 'minimal': return { wrapper: 'font-sans', card: 'rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm', header: 'border-b border-[var(--border-color)] bg-[var(--bg-app)] text-[var(--text-primary)]', grid: 'gap-px bg-[var(--border-color)] border-y border-[var(--border-color)]', cell: 'bg-[var(--bg-card)] hover:bg-[var(--bg-app)] text-[var(--text-primary)]' };
+            case 'organic': return { wrapper: 'font-sans', card: 'rounded-2xl border-none bg-[var(--bg-card)] text-[var(--text-primary)]', header: 'text-white', grid: 'gap-px bg-[var(--border-color)] border-y border-[var(--border-color)]', cell: 'bg-[var(--bg-card)] hover:bg-[var(--bg-app)] text-[var(--text-primary)]' };
+            case 'modern': default: return { wrapper: 'font-sans', card: 'rounded-2xl border-none bg-[var(--bg-card)] text-[var(--text-primary)]', header: 'text-white', grid: 'gap-px bg-[var(--border-color)] border-y border-[var(--border-color)]', cell: 'bg-[var(--cell-bg)] hover:bg-[var(--cell-hover)] text-[var(--text-primary)]' };
+          }
+        };
+
+        const styles = getStyleClasses();
+        const headerStyle = (style === 'modern' || style === 'organic') ? { backgroundColor: accentColor } : {};
+        const cardStyle = style === 'sketch' ? { borderRadius: '255px 15px 225px 15px / 15px 225px 15px 255px', border: '2px solid var(--text-primary)', boxShadow: '2px 3px 0px var(--text-secondary)' } : {};
+
+        return (
+          <div className={`ticket-wrapper w-full mb-6 break-inside-avoid ${styles.wrapper}`}>
+            {creationTime && (
+              <div className="ticket-meta flex items-center justify-between mb-2 opacity-80 px-1">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] border border-[var(--border-color)] px-2 py-0.5 rounded-md bg-[var(--bg-app)]">Issued: {creationTime}</div>
+                <div className="text-[10px] text-[var(--text-secondary)] font-mono">T-{id}</div>
+              </div>
+            )}
+            <div className={`ticket-card overflow-hidden transition-transform relative w-full ${styles.card}`} style={{ boxShadow: style === 'pixel' ? undefined : (style === 'brutal' ? undefined : (style === 'sketch' ? undefined : 'var(--ticket-shadow)')), fontSize: `calc(${scale} * clamp(1rem, 4vw, 10rem))`, ...cardStyle }}>
+              <div className={`ticket-header px-[1em] py-[0.75em] flex justify-between items-center ${styles.header}`} style={headerStyle}>
+                <div>
+                  <div className="text-[0.6em] font-extrabold uppercase tracking-widest opacity-90 leading-none mb-1">{gameTitle}</div>
+                  <div className="text-[1.1em] font-bold leading-none">{playerName}</div>
+                </div>
+                <div className={`px-[0.6em] py-[0.2em] rounded-lg font-mono font-bold text-[0.8em] ${style === 'brutal' ? 'bg-black text-white' : 'bg-white/20'}`}>#{id}</div>
+              </div>
+              <div className={`ticket-grid grid grid-cols-9 ${styles.grid}`}>
+                {data.map((row, rIndex) => (
+                  <React.Fragment key={rIndex}>
+                    {row.map((num, cIndex) => {
+                      const cellKey = `${id}-${rIndex}-${cIndex}`;
+                      const isMarked = markedCells.has(cellKey);
+                      const isEmpty = num === 0;
+                      let marker = null;
+                      if (isMarked) {
+                        const effectiveMarker = markerType === 'default' ? (style === 'classic' ? 'circle' : style === 'pixel' ? 'cross' : style === 'brutal' ? 'square' : style === 'organic' ? 'blob' : 'circle') : markerType;
+                        switch(effectiveMarker) {
+                           case 'cross': marker = (<div className="absolute inset-0 flex items-center justify-center opacity-80 animate-[popIn_0.15s_ease-out]"><svg viewBox="0 0 24 24" className="w-[80%] h-[80%]" style={{ color: accentColor }} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></div>); break;
+                           case 'check': marker = (<div className="absolute inset-0 flex items-center justify-center opacity-90 animate-[popIn_0.15s_ease-out]"><svg viewBox="0 0 24 24" className="w-[80%] h-[80%]" style={{ color: 'green' }} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>); break;
+                           case 'square': marker = (<div className="absolute inset-0 bg-[var(--accent)] opacity-40 z-0 animate-[popIn_0.1s_ease-out]" />); break;
+                           case 'highlighter': marker = (<div className="absolute inset-1 rounded-sm opacity-50 z-0 animate-[popIn_0.1s_ease-out]" style={{ backgroundColor: 'yellow', mixBlendMode: 'multiply' }} />); break;
+                           case 'circle': default: marker = (<div className="absolute inset-0 flex items-center justify-center pointer-events-none"><div className="w-[80%] h-[80%] rounded-full border-2 animate-[popIn_0.2s_ease-out_forwards]" style={{ borderColor: accentColor, backgroundColor: `rgba(var(--accent-rgb), 0.15)` }} /></div>); break;
+                        }
+                      }
+                      return (
+                        <div key={cIndex} onClick={() => !isEmpty && onToggleCell(rIndex, cIndex)} className={`grid-cell relative aspect-square flex items-center justify-center font-bold select-none transition-colors duration-200 ${isEmpty ? 'opacity-60 pointer-events-none' : 'cursor-pointer'} ${styles.cell}`} style={{ fontSize: '1.2em' }} role={isEmpty ? 'presentation' : 'button'}>
+                          {marker}<span className="relative z-10">{num !== 0 ? num : ''}</span>
+                        </div>
+                      );
+                    })}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const HelpModal: React.FC<any> = ({ isOpen, onClose, accentColor }) => {
+        const [selectedPrize, setSelectedPrize] = useState(null);
+        const [demoTicket, setDemoTicket] = useState(generateTicket());
+        const handleShuffle = () => setDemoTicket(generateTicket());
+        if (!isOpen) return null;
+        
+        // Helper to get indices of numbers in a specific row
+        const getRowIndices = (rowIndex) => {
+            let indices = [];
+            demoTicket[rowIndex].forEach((num, colIndex) => {
+                if (num !== 0) indices.push(colIndex);
+            });
+            return indices;
+        };
+
+        const isHighlighted = (r, c, prizeId) => {
+          if (!prizeId || demoTicket[r][c] === 0) return false;
+          
+          const rowIndices0 = getRowIndices(0);
+          const rowIndices1 = getRowIndices(1);
+          const rowIndices2 = getRowIndices(2);
+
+          switch (prizeId) {
+            case "Top Line": return r === 0;
+            case "Middle Line": return r === 1;
+            case "Bottom Line": return r === 2;
+            case "Full House": return true;
+            case "4 Corners": 
+                // First and last number of top and bottom rows
+                if (r === 0 && (c === rowIndices0[0] || c === rowIndices0[rowIndices0.length-1])) return true;
+                if (r === 2 && (c === rowIndices2[0] || c === rowIndices2[rowIndices2.length-1])) return true;
+                return false;
+            case "Temperature": 
+                // Find min and max in the whole ticket
+                let allNums = [];
+                demoTicket.forEach(row => row.forEach(n => { if(n !== 0) allNums.push(n); }));
+                const minVal = Math.min(...allNums);
+                const maxVal = Math.max(...allNums);
+                return demoTicket[r][c] === minVal || demoTicket[r][c] === maxVal;
+            case "Breakfast": return c < 3;
+            case "Lunch": return c >= 3 && c < 6;
+            case "Dinner": return c >= 6;
+            case "Jawaani": return demoTicket[r][c] >= 1 && demoTicket[r][c] <= 49;
+            case "Budhapa": return demoTicket[r][c] >= 50 && demoTicket[r][c] <= 90;
+            case "Queen's Corner": 
+                // First number of every row
+                if (r === 0 && c === rowIndices0[0]) return true;
+                if (r === 1 && c === rowIndices1[0]) return true;
+                if (r === 2 && c === rowIndices2[0]) return true;
+                return false;
+            case "King's Corner": 
+                // Last number of every row
+                if (r === 0 && c === rowIndices0[rowIndices0.length-1]) return true;
+                if (r === 1 && c === rowIndices1[rowIndices1.length-1]) return true;
+                if (r === 2 && c === rowIndices2[rowIndices2.length-1]) return true;
+                return false;
+            case "Bamboo": 
+                // Middle number of every row
+                if (r === 0 && c === rowIndices0[Math.floor(rowIndices0.length/2)]) return true;
+                if (r === 1 && c === rowIndices1[Math.floor(rowIndices1.length/2)]) return true;
+                if (r === 2 && c === rowIndices2[Math.floor(rowIndices2.length/2)]) return true;
+                return false;
+            case "Star": 
+                // Center number (Middle row, middle position) + 4 Corners
+                const isCenter = r === 1 && c === rowIndices1[Math.floor(rowIndices1.length/2)];
+                const isCornerTop = r === 0 && (c === rowIndices0[0] || c === rowIndices0[rowIndices0.length-1]);
+                const isCornerBot = r === 2 && (c === rowIndices2[0] || c === rowIndices2[rowIndices2.length-1]);
+                return isCenter || isCornerTop || isCornerBot;
+            case "Pyramid": 
+                // Top Row: Middle
+                if (r === 0 && c === rowIndices0[Math.floor(rowIndices0.length/2)]) return true;
+                // Middle Row: 2nd and 4th number (indices 1 and 3)
+                if (r === 1) {
+                    if (rowIndices1.length >= 4) {
+                        if (c === rowIndices1[1] || c === rowIndices1[3]) return true;
+                    } else if (rowIndices1.length >= 2) {
+                        // Fallback if row generation makes < 4 numbers in middle row (rare but possible in some gens)
+                        if (c === rowIndices1[0] || c === rowIndices1[rowIndices1.length-1]) return true;
+                    }
+                }
+                // Bottom Row: 1st, 3rd, 5th number (indices 0, 2, 4)
+                if (r === 2) {
+                    if (rowIndices2.length >= 5) {
+                        if (c === rowIndices2[0] || c === rowIndices2[2] || c === rowIndices2[4]) return true;
+                    } else if (rowIndices2.length >= 3) {
+                         if (c === rowIndices2[0] || c === rowIndices2[Math.floor(rowIndices2.length/2)] || c === rowIndices2[rowIndices2.length-1]) return true;
+                    }
+                }
+                return false;
+            default: return false; 
+          }
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
+            <div className="bg-[var(--bg-card)] w-full max-w-md rounded-2xl shadow-2xl overflow-hidden relative z-10 flex flex-col max-h-[90vh] animate-[popIn_0.2s_ease-out]">
+              <div className="flex justify-between items-center p-4 border-b border-[var(--border-color)]">
+                <h2 className="text-xl font-bold text-[var(--text-primary)]">Winning Patterns</h2>
+                <button onClick={onClose} className="p-2 rounded-full hover:bg-[var(--bg-app)] text-[var(--text-secondary)]">X</button>
+              </div>
+              <div className="p-4 bg-[var(--bg-app)]">
+                <div className="flex justify-between items-end mb-2">
+                   <span className="text-[10px] font-bold uppercase text-[var(--text-secondary)] tracking-wider">Example Ticket</span>
+                   <button onClick={handleShuffle} className="text-xs bg-[var(--bg-card)] border border-[var(--border-color)] px-2 py-1 rounded-md shadow-sm font-medium hover:text-[var(--accent)]">Shuffle</button>
+                </div>
+                <div className="grid grid-cols-9 gap-px border border-[var(--border-color)] bg-[var(--border-color)] rounded overflow-hidden aspect-[9/3] shadow-inner mb-4">
+                  {demoTicket.map((row, r) => row.map((num, c) => {
+                      const active = isHighlighted(r, c, selectedPrize?.id);
+                      const hasNumber = num !== 0;
+                      return (
+                        <div key={`${r}-${c}`} className={`flex items-center justify-center text-[10px] sm:text-xs font-bold transition-all duration-200 select-none ${active ? (hasNumber ? 'text-white scale-110 z-10 shadow-md' : 'bg-opacity-50 opacity-50') : 'bg-[var(--bg-card)] text-[var(--text-secondary)]'} ${!hasNumber && !active ? 'bg-[var(--bg-app)]' : 'bg-[var(--bg-card)]'}`} style={{ backgroundColor: active ? accentColor : undefined, opacity: (active && !hasNumber) ? 0.3 : 1 }}>
+                          {hasNumber ? num : ''}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+                <div className="text-center min-h-[4rem] flex flex-col justify-center items-center bg-[var(--bg-card)] p-3 rounded-xl border border-[var(--border-color)] shadow-sm">
+                  {selectedPrize ? (<><span className="text-[10px] uppercase font-bold text-[var(--text-secondary)] tracking-wider mb-1">Winning Logic</span><span className="font-semibold text-sm text-[var(--text-primary)] leading-tight">{selectedPrize.description}</span></>) : (<span className="text-[var(--text-secondary)] text-sm">Select a prize below to see details</span>)}
+                </div>
+              </div>
+              <div className="flex-1 overflow-y-auto p-2">
+                {PRIZE_DATA.map((prize) => (
+                  <button key={prize.id} onClick={() => setSelectedPrize(prize)} className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all mb-1 flex items-center justify-between group ${selectedPrize?.id === prize.id ? 'bg-[var(--bg-app)] text-[var(--accent)] font-bold shadow-sm ring-1 ring-[var(--accent)]/20' : 'text-[var(--text-primary)] hover:bg-[var(--bg-app)]'}`}>
+                    {prize.name} {selectedPrize?.id === prize.id && <span className="text-[10px] text-current transform scale-125">●</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const App: React.FC = () => {
+        const [gameState, setGameState] = useState('setup');
+        const [showConfetti, setShowConfetti] = useState(false);
+        const [showHelp, setShowHelp] = useState(false);
+        const [showResetConfirm, setShowResetConfirm] = useState(false);
+        const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+        const [customPrizes, setCustomPrizes] = useState([]);
+        const [newPrizeName, setNewPrizeName] = useState("");
+        const [ticketScale, setTicketScale] = useState(1);
+        const [showViewOptions, setShowViewOptions] = useState(false);
+        const [toastMessage, setToastMessage] = useState(null);
+        const [config, setConfig] = useState({ playerName: 'Player 1', gameTitle: 'Family Night', ticketCount: 1, theme: 'light', ticketStyle: 'modern', activePrizes: DEFAULT_PRIZES });
+        const [tickets, setTickets] = useState([]);
+        const [markedCells, setMarkedCells] = useState(new Set());
+        const [moveHistory, setMoveHistory] = useState([]); 
+        const [wonPrizes, setWonPrizes] = useState(new Set());
+        const [creationTime, setCreationTime] = useState("");
+        const [markerType, setMarkerType] = useState('default');
+
+        useEffect(() => { document.body.setAttribute('data-theme', config.theme); }, [config.theme]);
+
+        const handleStartGame = (mode) => {
+          const newTickets = generateTickets(config.ticketCount);
+          setTickets(newTickets);
+          setMarkedCells(new Set());
+          setMoveHistory([]);
+          setWonPrizes(new Set());
+          const now = new Date();
+          setCreationTime(now.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }));
+          if (config.activePrizes.length === 0) setConfig(prev => ({ ...prev, activePrizes: ['Full House'] }));
+          setGameState('playing');
+          window.scrollTo(0, 0);
+          if (mode === 'print') setTimeout(() => window.print(), 300); 
+        };
+
+        const handlePrint = () => window.print();
+
+        const toggleCell = (ticketIndex, row, col) => {
+          const cellKey = `${ticketIndex + 1}-${row}-${col}`;
+          if (markedCells.has(cellKey)) {
+             const lastMove = moveHistory[moveHistory.length - 1];
+             if (lastMove === cellKey) {
+               setMarkedCells(prev => { const next = new Set(prev); next.delete(cellKey); return next; });
+               setMoveHistory(prev => { const newHist = [...prev]; newHist.pop(); return newHist; });
+             } else {
+               setToastMessage("Only the last marked number can be undone!");
+             }
+          } else {
+            setMarkedCells(prev => { const next = new Set(prev); next.add(cellKey); if (navigator.vibrate) navigator.vibrate(5); return next; });
+            setMoveHistory(prev => [...prev, cellKey]);
+          }
+        };
+
+        const togglePrize = (prizeId) => {
+          setWonPrizes(prev => {
+            const next = new Set(prev);
+            if (next.has(prizeId)) next.delete(prizeId);
+            else { next.add(prizeId); triggerConfetti(); if (navigator.vibrate) navigator.vibrate([10, 30, 10]); }
+            return next;
+          });
+        };
+
+        const deletePrize = (e, prizeId) => {
+            e.stopPropagation();
+            if(confirm("Remove this prize from the list?")) {
+                setConfig(prev => ({
+                    ...prev,
+                    activePrizes: prev.activePrizes.filter(id => id !== prizeId)
+                }));
+            }
+        };
+
+        const addCustomPrize = () => {
+          if (!newPrizeName.trim()) return;
+          const newId = `custom-${Date.now()}`;
+          const newPrize = { id: newId, name: newPrizeName, description: "Custom Prize" };
+          setCustomPrizes([...customPrizes, newPrize]);
+          setConfig(prev => ({ ...prev, activePrizes: [...prev.activePrizes, newId] }));
+          setNewPrizeName("");
+        };
+
+        const triggerConfetti = () => { setShowConfetti(true); setTimeout(() => setShowConfetti(false), 3000); };
+        const resetGame = () => { setGameState('setup'); setShowResetConfirm(false); setIsMobileSheetOpen(false); setShowViewOptions(false); setTicketScale(1); setMoveHistory([]); };
+        const goHome = () => {
+            if(confirm("Return to Home Screen? Current game progress will be lost.")) {
+                const root = document.getElementById('player-root');
+                const landing = document.getElementById('landing-page');
+                if(root) root.style.display = 'none';
+                if(landing) landing.style.display = 'flex';
+                document.body.style.background = 'var(--bg-gradient)'; 
+            }
+        };
+
+        const getAccentColor = () => {
+          const themeColors = { light: '#007AFF', dark: '#0A84FF', cream: '#B06938', neon: '#D900FF', midnight: '#fbbf24', forest: '#4ade80', sunset: '#fcd34d', ocean: '#0891b2', candy: '#db2777', retro: '#c8553d' };
+          return themeColors[config.theme] || '#007AFF';
+        };
+
+        const allPrizes = [...PRIZE_DATA, ...customPrizes];
+        const THEMES = ['light', 'dark', 'cream', 'neon', 'midnight', 'forest', 'sunset', 'ocean', 'candy', 'retro'];
+        const STYLES = ['modern', 'classic', 'organic', 'pixel', 'minimal', 'brutal', 'glass', 'sketch'];
+        const MARKERS = [{ id: 'default', label: 'Default' }, { id: 'circle', label: 'Ring' }, { id: 'cross', label: 'Cross' }, { id: 'check', label: 'Check' }, { id: 'square', label: 'Box' }, { id: 'highlighter', label: 'Fill' }];
+
+        const renderPrizeList = () => (
+          <div className="flex flex-col">
+            {config.activePrizes.length === 0 ? <div className="p-4 text-center opacity-50 text-sm">No prizes selected</div> : null}
+            {config.activePrizes.map(pId => {
+              const def = allPrizes.find(d => d.id === pId) || { id: pId, name: pId, description: '' };
+              const isWon = wonPrizes.has(pId);
+              return (
+                <div key={pId} onClick={() => togglePrize(pId)} className={`flex items-center py-3 border-b border-[var(--border-color)] cursor-pointer group transition-all relative pr-8 ${isWon ? 'opacity-50' : 'opacity-100'}`}>
+                  <div className={`w-6 h-6 rounded-full border-2 mr-3 flex items-center justify-center transition-colors shrink-0 ${isWon ? 'bg-green-500 border-green-500 text-white' : 'border-[var(--text-secondary)] group-hover:border-[var(--accent)]'}`}>
+                    {isWon && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4"><path d="M20 6L9 17l-5-5"/></svg>}
+                  </div>
+                  <div className="flex flex-col"><span className={`text-sm font-semibold ${isWon ? 'line-through' : ''}`}>{def.name}</span><span className="text-[10px] text-[var(--text-secondary)] leading-tight">{def.description}</span></div>
+                  <button onClick={(e) => deletePrize(e, pId)} className="absolute right-0 p-2 text-[var(--text-secondary)] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        );
+
+        return (
+          <div className="min-h-screen pb-safe">
+            {showConfetti && <Confetti />}
+            {toastMessage && <Toast message={toastMessage} onClose={() => setToastMessage(null)} />}
+            <header className="sticky top-0 z-30 bg-[var(--bg-app)]/80 backdrop-blur-md border-b border-[var(--border-color)] no-print">
+              <div className="w-full max-w-[98%] mx-auto px-4 py-3 flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                   {gameState === 'playing' ? (
+                       <button onClick={() => setShowResetConfirm(true)} className="p-2 -ml-2 rounded-full hover:bg-[var(--bg-card)] text-[var(--text-secondary)]" title="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                   ) : (
+                       <button onClick={goHome} className="p-2 -ml-2 rounded-full hover:bg-[var(--bg-card)] text-[var(--text-secondary)]" title="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></button>
+                   )}
+                   <h1 className="text-xl font-bold tracking-tight">Tambola</h1>
+                </div>
+                <div className="flex gap-2 items-center">
+                  {gameState === 'playing' && (<><button onClick={() => setShowViewOptions(!showViewOptions)} className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${showViewOptions ? 'bg-[var(--accent)] text-white' : 'hover:bg-[var(--bg-card)]'}`} aria-label="View Options"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"/></svg></button></>)}
+                  <button onClick={() => setShowHelp(true)} className="w-10 h-10 rounded-full hover:bg-[var(--bg-card)] flex items-center justify-center font-bold text-lg" aria-label="Help">?</button>
+                </div>
+              </div>
+              {showViewOptions && gameState === 'playing' && (
+                <div className="border-t border-[var(--border-color)] bg-[var(--bg-card)] p-4 animate-[slideDown_0.2s_ease-out]">
+                  <div className="max-w-xl mx-auto space-y-5">
+                    <div className="flex items-center gap-4"><span className="text-sm font-bold w-12 text-[var(--text-secondary)] uppercase text-xs">Size</span><span className="text-xs text-[var(--text-secondary)]">A</span><input type="range" min="0.6" max="1.4" step="0.05" value={ticketScale} onChange={(e) => setTicketScale(parseFloat(e.target.value))} className="flex-1 h-2 bg-[var(--border-color)] rounded-full appearance-none cursor-pointer" /><span className="text-lg font-bold">A</span></div>
+                    <div className="space-y-2"><span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Marking Style</span><div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">{MARKERS.map(m => (<button key={m.id} onClick={() => setMarkerType(m.id)} className={`flex-shrink-0 px-3 py-2 rounded-lg text-xs font-bold border transition-all ${markerType === m.id ? 'bg-[var(--bg-app)] border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-app)]'}`}>{m.label}</button>))}</div></div>
+                    <div className="space-y-2"><span className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">Theme</span><div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">{THEMES.map(t => (<button key={t} onClick={() => setConfig({...config, theme: t})} className={`flex-shrink-0 px-3 py-2 rounded-lg text-xs font-bold border transition-all capitalize relative overflow-hidden group ${config.theme === t ? 'border-[var(--accent)] opacity-100 scale-105 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'}`} style={{ background: t === 'light' ? '#F5F5F7' : t === 'dark' ? '#111' : t === 'cream' ? '#F0EAD6' : t === 'neon' ? '#000' : t === 'midnight' ? '#0f172a' : t === 'forest' ? '#1a2f23' : t === 'ocean' ? '#ecfeff' : t === 'candy' ? '#fff1f2' : t === 'retro' ? '#eaddcf' : '#4a1d24', color: t === 'light' ? '#000' : t === 'cream' ? '#4A3B2A' : t === 'forest' ? '#e2e8f0' : t === 'midnight' ? '#f8fafc' : t === 'sunset' ? '#ffd1d6' : t === 'neon' ? '#00FF9C' : t === 'ocean' ? '#164e63' : t === 'candy' ? '#be185d' : t === 'retro' ? '#5e503f' : '#FFF' }}><span className="relative z-10">{t}</span><div className="absolute bottom-1 right-1 w-2 h-2 rounded-full" style={{ backgroundColor: t === 'light' ? '#007AFF' : t === 'dark' ? '#0A84FF' : t === 'cream' ? '#B06938' : t === 'neon' ? '#D900FF' : t === 'midnight' ? '#fbbf24' : t === 'forest' ? '#4ade80' : t === 'ocean' ? '#0891b2' : t === 'candy' ? '#db2777' : t === 'retro' ? '#c8553d' : '#fcd34d' }} /></button>))}</div></div>
+                    <div className="flex gap-3 pt-2"><button onClick={() => { setTicketScale(1); setShowViewOptions(false); }} className="flex-1 py-2.5 bg-[var(--bg-app)] text-[var(--text-secondary)] text-sm font-bold rounded-lg border border-[var(--border-color)] hover:bg-[var(--cell-hover)] transition-colors">Reset View</button></div>
+                  </div>
+                </div>
+              )}
+            </header>
+
+            <main className="w-full max-w-[98%] mx-auto px-4 py-6 pb-24">
+              {gameState === 'setup' && (
+                <div className="animate-[popIn_0.3s_ease-out] w-full setup-container">
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="bg-[var(--bg-card)] rounded-2xl p-6 shadow-lg h-fit">
+                      <h3 className="text-sm font-bold uppercase text-[var(--text-secondary)] tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">Details</h3>
+                      <div className="space-y-4 mb-6">
+                        <div className="space-y-1"><label className="text-xs font-semibold text-[var(--text-secondary)]">Player Name</label><input type="text" value={config.playerName} onChange={e => setConfig({...config, playerName: e.target.value})} placeholder="Player Name" className="w-full p-3 bg-[var(--bg-app)] rounded-xl outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all font-medium" /></div>
+                        <div className="space-y-1"><label className="text-xs font-semibold text-[var(--text-secondary)]">Game Title</label><input type="text" value={config.gameTitle} onChange={e => setConfig({...config, gameTitle: e.target.value})} placeholder="Game Title" className="w-full p-3 bg-[var(--bg-app)] rounded-xl outline-none focus:ring-2 focus:ring-[var(--accent)] transition-all font-medium" /></div>
+                      </div>
+                      <div className="mb-2"><label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">Number of Tickets</label><div className="flex bg-[var(--bg-app)] p-1.5 rounded-xl gap-1">{[1,2,3,4,5,6].map(num => (<button key={num} onClick={() => setConfig({...config, ticketCount: num})} className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all ${config.ticketCount === num ? 'bg-[var(--text-primary)] text-[var(--bg-card)] shadow-md' : 'text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/5'}`}>{num}</button>))}</div></div>
+                    </div>
+                    <div className="bg-[var(--bg-card)] rounded-2xl p-6 shadow-lg h-fit">
+                      <h3 className="text-sm font-bold uppercase text-[var(--text-secondary)] tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">Appearance</h3>
+                      <div className="mb-6"><label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">Color Theme</label><div className="grid grid-cols-3 gap-2">{THEMES.map(t => (<button key={t} onClick={() => setConfig({...config, theme: t})} className={`py-3 rounded-xl text-xs font-bold border-2 transition-all capitalize relative overflow-hidden group ${config.theme === t ? 'border-[var(--accent)] opacity-100 scale-105 shadow-md' : 'border-transparent opacity-80 hover:opacity-100'}`} style={{ background: t === 'light' ? '#F5F5F7' : t === 'dark' ? '#111' : t === 'cream' ? '#F0EAD6' : t === 'neon' ? '#000' : t === 'midnight' ? '#0f172a' : t === 'forest' ? '#1a2f23' : t === 'ocean' ? '#ecfeff' : t === 'candy' ? '#fff1f2' : t === 'retro' ? '#eaddcf' : '#4a1d24', color: t === 'light' ? '#000' : t === 'cream' ? '#4A3B2A' : t === 'forest' ? '#e2e8f0' : t === 'midnight' ? '#f8fafc' : t === 'sunset' ? '#ffd1d6' : t === 'neon' ? '#00FF9C' : t === 'ocean' ? '#164e63' : t === 'candy' ? '#be185d' : t === 'retro' ? '#5e503f' : '#FFF' }}><span className="relative z-10">{t}</span><div className="absolute bottom-1 right-1 w-2 h-2 rounded-full" style={{ backgroundColor: t === 'light' ? '#007AFF' : t === 'dark' ? '#0A84FF' : t === 'cream' ? '#B06938' : t === 'neon' ? '#D900FF' : t === 'midnight' ? '#fbbf24' : t === 'forest' ? '#4ade80' : t === 'ocean' ? '#0891b2' : t === 'candy' ? '#db2777' : t === 'retro' ? '#c8553d' : '#fcd34d' }} /></button>))}</div></div>
+                      <div><label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">Ticket Style</label><div className="grid grid-cols-2 gap-2">{STYLES.map(s => (<button key={s} onClick={() => setConfig({...config, ticketStyle: s})} className={`py-3 px-2 rounded-xl text-xs font-bold border transition-all capitalize ${config.ticketStyle === s ? 'bg-[var(--bg-app)] border-[var(--accent)] text-[var(--accent)]' : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:bg-[var(--bg-app)]'}`}>{s}</button>))}</div></div>
+                    </div>
+                    <div className="flex flex-col gap-6">
+                      <div className="bg-[var(--bg-card)] rounded-2xl p-6 shadow-lg flex-1 flex flex-col min-h-[300px]">
+                        <h3 className="text-sm font-bold uppercase text-[var(--text-secondary)] tracking-wider mb-4 border-b border-[var(--border-color)] pb-2">Prizes</h3>
+                        <div className="flex gap-2 mb-4"><input type="text" value={newPrizeName} onChange={(e) => setNewPrizeName(e.target.value)} placeholder="Add custom prize..." className="flex-1 p-2 text-sm bg-[var(--bg-app)] rounded-lg outline-none focus:ring-1 focus:ring-[var(--accent)]" onKeyDown={(e) => e.key === 'Enter' && addCustomPrize()} /><button onClick={addCustomPrize} disabled={!newPrizeName.trim()} className="px-3 bg-[var(--accent)] text-white rounded-lg font-bold text-sm disabled:opacity-50">Add</button></div>
+                        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar"><div className="grid grid-cols-1 gap-2">{allPrizes.map(prize => { const isSelected = config.activePrizes.includes(prize.id); return (<label key={prize.id} className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer border transition-all text-xs font-medium ${isSelected ? 'bg-[var(--bg-app)] border-[var(--accent)] text-[var(--accent)] font-bold' : 'border-transparent hover:bg-[var(--bg-app)]'}`}><input type="checkbox" className="hidden" checked={isSelected} onChange={() => { const newPrizes = isSelected ? config.activePrizes.filter(p => p !== prize.id) : [...config.activePrizes, prize.id]; setConfig({...config, activePrizes: newPrizes}); }} /><div className="flex-1"><div>{prize.name}</div><div className="text-[9px] opacity-60 font-normal truncate">{prize.description}</div></div><div className={`w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? 'bg-[var(--accent)] border-[var(--accent)]' : 'border-[var(--text-secondary)]'}`}>{isSelected && <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={4} d="M5 13l4 4L19 7" /></svg>}</div></label>)})}</div></div>
+                      </div>
+                      <div className="space-y-3"><button onClick={() => handleStartGame('play')} className="w-full py-4 bg-[var(--accent)] text-white font-bold rounded-xl shadow-[0_8px_20px_rgba(var(--accent-rgb),0.3)] active:scale-95 transition-transform text-lg">Start Game</button></div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              {gameState === 'playing' && (
+                <div className="flex flex-col lg:flex-row gap-8 items-start">
+                  <div className="flex-1 w-full print-container transition-all duration-300 grid grid-cols-1 gap-8 items-start" id="tickets-area">{tickets.map((ticket, index) => (<Ticket key={index} id={index + 1} data={ticket} gameTitle={config.gameTitle} playerName={config.playerName} markedCells={markedCells} onToggleCell={(r, c) => toggleCell(index, r, c)} accentColor={getAccentColor()} scale={ticketScale} creationTime={creationTime} style={config.ticketStyle} markerType={markerType} />))}</div>
+                  <div className="hidden lg:block w-72 sticky top-24 no-print shrink-0"><div className="bg-[var(--bg-card)] rounded-2xl p-6 shadow-lg max-h-[80vh] overflow-y-auto"><div className="flex justify-between items-center mb-4"><h3 className="font-bold text-lg">Prizes</h3></div>{renderPrizeList()}</div></div>
+                </div>
+              )}
+            </main>
+            {gameState === 'playing' && (
+              <>
+                <button onClick={() => setIsMobileSheetOpen(true)} className={`fab-container fixed bottom-8 right-6 z-40 bg-[var(--text-primary)] text-[var(--bg-card)] px-6 py-3.5 rounded-full font-bold shadow-2xl flex items-center gap-2 transition-transform lg:hidden ${isMobileSheetOpen ? 'scale-0' : 'scale-100'}`}><span className="text-xl">🏆</span> Prizes</button>
+                <div className={`fixed inset-0 bg-black/40 z-50 transition-opacity lg:hidden no-print backdrop-blur-sm ${isMobileSheetOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`} onClick={() => setIsMobileSheetOpen(false)} />
+                <div className={`fixed bottom-0 left-0 right-0 bg-[var(--bg-card)] rounded-t-[2rem] z-50 p-6 pt-0 max-h-[80vh] flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden no-print ${isMobileSheetOpen ? 'translate-y-0' : 'translate-y-full'}`} style={{ boxShadow: '0 -10px 40px rgba(0,0,0,0.2)' }}><div className="w-12 h-1.5 bg-[var(--text-secondary)]/20 rounded-full mx-auto my-3 shrink-0" /><h2 className="text-xl font-bold mb-4 shrink-0">Prizes</h2><div className="overflow-y-auto pb-8">{renderPrizeList()}</div></div>
+              </>
+            )}
+            <HelpModal isOpen={showHelp} onClose={() => setShowHelp(false)} accentColor={getAccentColor()} />
+            {showResetConfirm && (
+              <div className="modal-overlay fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                 <div className="bg-[var(--bg-card)] w-full max-w-sm rounded-2xl p-6 shadow-2xl animate-[popIn_0.2s_ease-out] text-center">
+                   <h3 className="text-xl font-bold mb-2">End Game?</h3>
+                   <p className="text-[var(--text-secondary)] mb-6 text-sm">Are you sure you want to end this game and return to setup?</p>
+                   <div className="flex gap-3"><button onClick={() => setShowResetConfirm(false)} className="flex-1 py-3 bg-[var(--bg-app)] rounded-xl font-bold text-[var(--text-primary)]">Cancel</button><button onClick={resetGame} className="flex-1 py-3 bg-red-500 text-white rounded-xl font-bold shadow-lg shadow-red-500/30">End Game</button></div>
+                 </div>
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // Expose render function to global scope to be called by mode selection
+      window.mountPlayerApp = () => {
+          const rootElement = document.getElementById('player-root');
+          if (rootElement && !rootElement._reactRoot) {
+            const root = ReactDOM.createRoot(rootElement);
+            rootElement._reactRoot = root; // Store root to prevent re-creation
+            root.render(<App />);
+          } else if (rootElement && rootElement._reactRoot) {
+             // Re-render if already exists
+             rootElement._reactRoot.render(<App />);
+          }
+      };
     </script>
 </body>
 </html>
